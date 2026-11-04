@@ -77,8 +77,7 @@ foreach ($outgoingMessages as $msg) {
 
 <div class="max-w-4xl mx-auto my-4 sm:my-8 space-y-6">
 
-    <!-- Upozornění na nové zprávy (Assignment: v případě nové příchozí zprávy se zobrazí uživateli notifikace) -->
-    <div id="unreadBanner" class="flex items-center gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-sm transition <?= $unreadCount === 0 ? 'hidden' : 'animate-pulse' ?>">
+        <div id="unreadBanner" class="flex items-center gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-sm transition <?= $unreadCount === 0 ? 'hidden' : 'animate-pulse' ?>">
         <svg class="w-6 h-6 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
@@ -87,11 +86,9 @@ foreach ($outgoingMessages as $msg) {
         </div>
     </div>
 
-    <!-- Hlavní karta -->
-    <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
 
-        <!-- Záhlaví zpráv -->
-        <div class="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3">
                     <div class="p-2.5 rounded-xl bg-white/10 backdrop-blur-md">
@@ -116,8 +113,7 @@ foreach ($outgoingMessages as $msg) {
             </div>
         </div>
 
-        <!-- Přepínání záložek (Příchozí / Odeslané) -->
-        <div class="border-b border-slate-200 bg-slate-50/70 px-6 sm:px-8 flex gap-2 sm:gap-6">
+                <div class="border-b border-slate-200 bg-slate-50/70 px-6 sm:px-8 flex gap-2 sm:gap-6">
             <button type="button" id="tabBtnIncoming" class="relative py-4 px-2 text-sm font-bold border-b-2 border-blue-600 text-blue-600 transition flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
@@ -139,11 +135,9 @@ foreach ($outgoingMessages as $msg) {
             </button>
         </div>
 
-        <!-- Obsah záložek -->
-        <div class="p-6 sm:p-8">
+                <div class="p-6 sm:p-8">
 
-            <!-- Záložka 1: Příchozí zprávy -->
-            <div id="tabContentIncoming" class="space-y-4">
+                        <div id="tabContentIncoming" class="space-y-4">
                 <?php if (empty($normalizedIncoming)): ?>
                     <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
                         <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
@@ -227,8 +221,7 @@ foreach ($outgoingMessages as $msg) {
                 <?php endif; ?>
             </div>
 
-            <!-- Záložka 2: Odeslané zprávy -->
-            <div id="tabContentOutgoing" class="space-y-4 hidden">
+                        <div id="tabContentOutgoing" class="space-y-4 hidden">
                 <?php if (empty($normalizedOutgoing)): ?>
                     <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
                         <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
@@ -369,8 +362,6 @@ foreach ($outgoingMessages as $msg) {
             item.dataset.isRead = '1';
 
             const messageId = item.dataset.messageId;
-
-            // Visual update
             item.classList.remove('border-blue-300', 'ring-1', 'ring-blue-100', 'bg-blue-50/20', 'is-unread');
             item.classList.add('border-slate-200', 'is-read');
 
@@ -397,8 +388,6 @@ foreach ($outgoingMessages as $msg) {
             }
 
             updateUnreadCount();
-
-            // Send backend request
             fetch('/mailbox/read', {
                 method: 'POST',
                 headers: {

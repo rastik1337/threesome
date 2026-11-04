@@ -62,8 +62,7 @@
     </main>
 
     <?php if (!empty($user)): ?>
-        <!-- Toast -->
-        <div id="liveMessageToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-white rounded-xl shadow-2xl border-2 border-blue-400 p-4 transition-all duration-300">
+                <div id="liveMessageToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-white rounded-xl shadow-2xl border-2 border-blue-400 p-4 transition-all duration-300">
             <div class="flex items-start gap-3">
                 <div class="p-2 bg-blue-100 text-blue-600 rounded-lg shrink-0">
                     <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">

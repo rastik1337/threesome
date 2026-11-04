@@ -17,8 +17,7 @@ $currentLogin = (string) ($user['login'] ?? '');
 
 <div class="max-w-4xl mx-auto my-2 sm:my-4 bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
 
-    <!-- Záhlaví formuláře -->
-    <div class="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between">
+        <div class="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
             <div class="p-2 rounded-xl bg-white/10 backdrop-blur-md shrink-0">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,8 +38,7 @@ $currentLogin = (string) ($user['login'] ?? '');
         </a>
     </div>
 
-    <!-- Zobrazení serverových chyb -->
-    <?php if (!empty($errors)): ?>
+        <?php if (!empty($errors)): ?>
         <div class="m-5 mb-0 p-3 rounded-xl bg-rose-50 border border-rose-200">
             <div class="text-xs font-semibold text-rose-800 mb-1">Chyba při odesílání zprávy:</div>
             <ul class="text-rose-700 text-xs list-disc list-inside space-y-0.5">
@@ -51,14 +49,11 @@ $currentLogin = (string) ($user['login'] ?? '');
         </div>
     <?php endif; ?>
 
-    <!-- Formulář -->
-    <form id="sendMessageForm" method="POST" action="/mailbox/send" novalidate class="p-5 sm:p-6 space-y-4">
+        <form id="sendMessageForm" method="POST" action="/mailbox/send" novalidate class="p-5 sm:p-6 space-y-4">
 
-        <!-- Dvousloupcové rozložení: Vlevo text zprávy, Vpravo příjemce a předmět -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             
-            <!-- LEVÝ SLOUPEC: Text zprávy -->
-            <div class="flex flex-col h-full">
+                        <div class="flex flex-col h-full">
                 <label for="body" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Text zprávy: <span class="text-rose-500">*</span>
                 </label>
@@ -71,10 +66,8 @@ $currentLogin = (string) ($user['login'] ?? '');
                 <div id="bodyError" class="text-rose-600 text-xs mt-1 min-h-[1rem]"></div>
             </div>
 
-            <!-- PRAVÝ SLOUPEC: Příjemce a Předmět -->
-            <div class="space-y-3.5">
-                <!-- Příjemce -->
-                <div>
+                        <div class="space-y-3.5">
+                                <div>
                     <label for="target_login" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                         Příjemce (uživatelské jméno / login): <span class="text-rose-500">*</span>
                     </label>
@@ -92,8 +85,7 @@ $currentLogin = (string) ($user['login'] ?? '');
                     <div id="targetLoginError" class="text-rose-600 text-xs mt-0.5 min-h-[1rem]"></div>
                 </div>
 
-                <!-- Předmět -->
-                <div>
+                                <div>
                     <label for="subject" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                         Předmět zprávy <span class="text-slate-400 font-normal lowercase">(volitelné)</span>:
                     </label>
@@ -110,8 +102,7 @@ $currentLogin = (string) ($user['login'] ?? '');
 
         </div>
 
-        <!-- Tlačítka akcí -->
-        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <a href="/mailbox" class="w-full sm:w-auto text-center px-4 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
                 &larr; Zrušit
             </a>
