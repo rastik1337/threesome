@@ -8,8 +8,19 @@ use App\Core\Database;
 use App\Core\Encryption;
 use DateTime;
 
+/**
+ * Repozitář pro správu interních zpráv v databázi PostgreSQL.
+ *
+ * Zajišťuje ukládání zašifrovaných zpráv, výběr doručené a odeslané pošty,
+ * počítání nepřečtených zpráv pro notifikace a změnu stavu přečtení.
+ */
 class MessageRepo
 {
+    /**
+     * Vloží novou interní zprávu do databáze (s předem zašifrovaným předmětem a tělem).
+     *
+     * @param array<string, mixed> $message Asociativní pole s klíči source_id, target_id, subject, body
+     */
     public static function create(array $message)
     {
         Database::getStatement(
@@ -19,6 +30,12 @@ class MessageRepo
         )->fetch();
     }
 
+    /**
+     * Načte všechny odeslané zprávy daného uživatele seřazené od nejnovějších.
+     *
+     * @param int $userId ID odesílatele
+     * @return array<int, array<string, mixed>> Seznam řádků odeslaných zpráv
+     */
     public static function getOutgoingAll(int $userId): array
     {
         return Database::getStatement(
@@ -27,6 +44,12 @@ class MessageRepo
         )->fetchAll();
     }
 
+    /**
+     * Načte všechny přijaté zprávy daného uživatele seřazené od nejnovějších.
+     *
+     * @param int $userId ID příjemce
+     * @return array<int, array<string, mixed>> Seznam řádků přijatých zpráv
+     */
     public static function getIncomingAll(int $userId): array
     {
         return Database::getStatement(
@@ -35,8 +58,16 @@ class MessageRepo
         )->fetchAll();
     }
 
+    /**
+     * Spočítá počet nepřečtených příchozích zpráv pro daného uživatele.
+     * Využívá se pro odznak v navigaci a AJAX polling.
+     *
+     * @param int $userId ID příjemce
+     * @return int Počet nepřečtených zpráv
+     */
     public static function getIncomingUnreadCount(int $userId): int
     {
+        // Rychlý agregační dotaz pro zjištění nepřečtených zpráv
         $arr = Database::getStatement(
             "SELECT COUNT(*) AS cnt FROM messages WHERE target_id = :user_id AND is_read = FALSE",
             ["user_id" => $userId],
@@ -45,6 +76,12 @@ class MessageRepo
         return intval($arr['cnt'] ?? 0);
     }
 
+    /**
+     * Vyhledá zprávu podle ID a transparentně dešifruje její předmět a tělo.
+     *
+     * @param int $messageId ID zprávy
+     * @return Message|null Dešifrovaná entita Message nebo null
+     */
     public static function getById(int $messageId): ?Message
     {
         $arr = Database::getStatement(
@@ -56,6 +93,7 @@ class MessageRepo
             return null;
         }
 
+        // Automatické dešifrování předmětu a těla zprávy pomocí symetrického klíče
         return new Message(
             message_id: intval($arr['message_id']),
             source_id: intval($arr["source_id"]),
@@ -67,6 +105,13 @@ class MessageRepo
         );
     }
 
+    /**
+     * Nastaví zprávu jako přečtenou.
+     * Omezení target_id = :user_id garantuje, že zprávu může označit pouze její skutečný adresát.
+     *
+     * @param int $messageId ID zprávy
+     * @param int $userId ID přihlášeného příjemce
+     */
     public static function setIsRead(int $messageId, int $userId): void
     {
         Database::getStatement(

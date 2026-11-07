@@ -6,6 +6,9 @@ namespace App\Models;
 
 use DateTime;
 
+/**
+ * Doménová entita reprezentující fotografii v galerii.
+ */
 class Image
 {
     public readonly int $image_id;
@@ -16,6 +19,17 @@ class Image
     public readonly ?string $author_login;
     public readonly ?string $author_avatar;
 
+    /**
+     * Konstruktor entity Image.
+     *
+     * @param int $image_id Jedinečný identifikátor fotografie
+     * @param int $user_id ID autora fotografie
+     * @param string $file_path Relativní cesta k souboru
+     * @param string|null $description Textový popisek
+     * @param DateTime $created_at Datum a čas vytvoření
+     * @param string|null $author_login Login autora
+     * @param string|null $author_avatar Cesta k avataru autora
+     */
     public function __construct(
         int $image_id,
         int $user_id,

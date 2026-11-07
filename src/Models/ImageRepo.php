@@ -7,8 +7,22 @@ namespace App\Models;
 use App\Core\Database;
 use DateTime;
 
+/**
+ * Repozitář pro manipulaci s fotografiemi v databázi PostgreSQL.
+ *
+ * Poskytuje metody pro vkládání nových snímků, výběr s vazbou na autora,
+ * vyhledání podle ID a mazání záznamů. Všechny operace využívají parametrizované
+ * SQL dotazy bránící útokům typu SQL Injection.
+ */
 class ImageRepo
 {
+    /**
+     * Vloží nový záznam o fotografii do tabulky images.
+     *
+     * @param int $userId ID uživatele (autora)
+     * @param string $filePath Relativní cesta k souboru fotografie
+     * @param string|null $description Volitelný popisek fotografie
+     */
     public static function create(int $userId, string $filePath, ?string $description = null): void
     {
         Database::getStatement(
@@ -22,7 +36,9 @@ class ImageRepo
     }
 
     /**
-     * @return Image[]
+     * Načte všechny fotografie v galerii seřazené od nejnovějších včetně údajů o autorovi.
+     *
+     * @return Image[] Pole entit Image
      */
     public static function getAllWithAuthor(): array
     {
@@ -49,6 +65,12 @@ class ImageRepo
         return $images;
     }
 
+    /**
+     * Vyhledá fotografii podle jejího primárního klíče.
+     *
+     * @param int $id ID fotografie
+     * @return Image|null Nalezená entita Image nebo null
+     */
     public static function getById(int $id): ?Image
     {
         $row = Database::getStatement(
@@ -74,6 +96,12 @@ class ImageRepo
         );
     }
 
+    /**
+     * Smaže záznam fotografie z databáze podle ID.
+     *
+     * @param int $id ID mazané fotografie
+     * @return bool Vždy true při úspěšném provedení
+     */
     public static function delete(int $id): bool
     {
         Database::getStatement("DELETE FROM images WHERE image_id = :id", ['id' => $id]);
