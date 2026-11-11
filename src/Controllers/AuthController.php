@@ -10,23 +10,44 @@ use App\Models\UserRepo;
 use App\Services\ImageService;
 use Exception;
 
+/**
+ * Kontroler pro autentizaci a správu uživatelských relací.
+ *
+ * Zajišťuje registraci nových uživatelů včetně šifrování GDPR údajů a nahrání avatara,
+ * bezpečné přihlašování s ochranou proti session fixation a bezpečné odhlášení.
+ * Hašování a ověřování hesel využívá standardní rozhraní PHP Password Hashing API (algoritmus Bcrypt).
+ *
+ */
 class AuthController extends Controller
 {
+    /**
+     * Zobrazí přihlašovací formulář pro nepřihlášené návštěvníky.
+     */
     public function login(): void
     {
         $this->requireGuest();
         $this->render('login', ['title' => 'Přihlášení']);
     }
 
+    /**
+     * Zobrazí registrační formulář pro nepřihlášené návštěvníky.
+     */
     public function register(): void
     {
         $this->requireGuest();
         $this->render('register', ['title' => 'Registrace']);
     }
 
+    /**
+     * Zpracuje odeslaný přihlašovací formulář.
+     *
+     * Ověří existenci uživatele, zkontroluje heslo přes password_verify(),
+     * provede regeneraci ID relace proti session fixation a uloží uživatele do sezení.
+     */
     public function handleLogin(): void
     {
         $this->requireGuest();
+        $this->requireCsrf();
         $login = trim($_POST['login'] ?? '');
         $password = $_POST['password'] ?? '';
 
@@ -37,7 +58,6 @@ class AuthController extends Controller
         if ($password === '') {
             $errors[] = 'Vyplňte heslo.';
         }
-
         $user = UserRepo::getByLogin($login);
         if (!$user || !password_verify($password, $user->password)) {
             $errors[] = "Špatné údaje";
@@ -51,7 +71,6 @@ class AuthController extends Controller
             ]);
             return;
         }
-
         session_regenerate_id(true);
 
         $_SESSION['user'] = [
@@ -71,9 +90,16 @@ class AuthController extends Controller
         $this->redirect('/');
     }
 
+    /**
+     * Zpracuje registraci nového uživatelského účtu.
+     *
+     * Provádí komplexní validaci vstupů, zpracování avatara přes Imagick (800px JPEG q90),
+     * šifrování osobních údajů podléhajících GDPR (AES-256-CBC) a hašování hesla (Bcrypt).
+     */
     public function handleRegister(): void
     {
         $this->requireGuest();
+        $this->requireCsrf();
         $firstName = trim($_POST['first_name'] ?? '');
         $lastName = trim($_POST['last_name'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -83,7 +109,6 @@ class AuthController extends Controller
         $password = $_POST['password'] ?? '';
 
         $errors = [];
-
         if ($firstName === '') {
             $errors[] = 'Vyplňte jméno.';
         }
@@ -108,6 +133,7 @@ class AuthController extends Controller
         $avatarPath = null;
         if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
             try {
+                // Konverze obrázku přes Imagick na jednotnou šířku 800 px a formát JPEG kvality 90
                 $avatarPath = ImageService::validateAndConvert($_FILES['avatar'], 'avatars');
             } catch (Exception $e) {
                 $errors[] = $e->getMessage();
@@ -120,7 +146,7 @@ class AuthController extends Controller
 
         if (empty($errors)) {
             try {
-                // TODO: Move encryption and hashing to repository?
+                // Vložení uživatele s šifrováním GDPR osobních údajů a Bcrypt hashem hesla
                 UserRepo::create([
                     'login' => $login,
                     'password' => password_hash($password, PASSWORD_DEFAULT),
@@ -132,6 +158,7 @@ class AuthController extends Controller
                     'avatar_path' => $avatarPath,
                 ]);
             } catch (Exception $_e) {
+                // V případě kolize loginu/emailu smažeme nahraný avatar, aby nezůstával na disku
                 if ($avatarPath !== null) {
                     ImageService::deleteFile($avatarPath);
                 }
@@ -159,9 +186,15 @@ class AuthController extends Controller
         $this->redirect('/login');
     }
 
+    /**
+     * Zabezpečené odhlášení uživatele ze systému.
+     * Vyžaduje přihlášení (requireAuth) a platný CSRF token (requireCsrf).
+     * Zruší session data a provede regeneraci ID sezení.
+     */
     public function logout(): void
     {
         $this->requireAuth();
+        $this->requireCsrf();
         unset($_SESSION['user'], $_SESSION['last_activity']);
         session_regenerate_id(true);
         $this->setNotification('success', 'Byli jste úspěšně odhlášeni.');
