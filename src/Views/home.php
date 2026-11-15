@@ -1,5 +1,9 @@
 <?php
-/** @var array{id: int, login: string, role: string}|null $user */
+/**
+ * @@var array{id: int, login: string, role: string}|null $user Přihlášený uživatel nebo null
+ * @var App\Models\Image[] $images Pole všech fotografií s autory
+ * @var string|null $csrf_field Skrytý input s CSRF tokenem
+ */
 ?>
 
 <div class="max-w-6xl mx-auto space-y-8">
@@ -30,6 +34,7 @@
             </h2>
 
             <form action="/gallery/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="photo" class="block text-sm font-semibold text-slate-700 mb-1">Fotografie:</label>
@@ -105,6 +110,7 @@
                             ?>
                                 <div class="pt-2 border-t border-slate-100 flex justify-end">
                                     <form action="/gallery/delete" method="POST" onsubmit="return confirm('Opravdu chcete smazat tuto fotografii?');">
+                                        <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                                         <input type="hidden" name="image_id" value="<?= $image->image_id ?>">
                                         <button type="submit" 
                                                 class="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer flex items-center gap-1">

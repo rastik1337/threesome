@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 /**
- * @var array{id: int, login: string, role: string}|null $user
+ * @@var array{id: int, login: string, role: string}|null $user
  * @var array<string, string>|null $notifications
  * @var list<string>|null $errors
  * @var array{target_login?: string, subject?: string, body?: string}|null $old
+ * @var string|null $csrf_field Skrytý input s CSRF tokenem
  */
 
 $prefillTargetLogin = htmlspecialchars((string) ($old['target_login'] ?? $_GET['target_login'] ?? $_GET['to'] ?? ''));
@@ -50,6 +51,7 @@ $currentLogin = (string) ($user['login'] ?? '');
     <?php endif; ?>
 
         <form id="sendMessageForm" method="POST" action="/mailbox/send" novalidate class="p-5 sm:p-6 space-y-4">
+        <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             

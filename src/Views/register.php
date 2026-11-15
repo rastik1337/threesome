@@ -1,3 +1,10 @@
+<?php
+/**
+ * @@var array<string, string>|null $old Původní zadané hodnoty
+ * @var string[]|null $errors Seznam chybových hlášení
+ * @var string|null $csrf_field Skrytý input s CSRF tokenem
+ */
+?>
 <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-100 p-6 sm:p-8 my-6">
     <div class="mb-6 border-b border-slate-100 pb-4">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Registrace uživatele</h1>
@@ -16,6 +23,7 @@
     <?php endif; ?>
 
     <form id="registerForm" method="POST" action="/register" enctype="multipart/form-data" novalidate class="space-y-4">
+        <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

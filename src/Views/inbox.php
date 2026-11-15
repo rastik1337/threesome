@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 /**
- * @var array{id: int, login: string, role: string}|null $user
+ * @@var array{id: int, login: string, role: string}|null $user
  * @var array<int, array<string, mixed>|object>|null $incoming
  * @var array<int, array<string, mixed>|object>|null $outgoing
  * @var array<string, string>|null $notifications
+ * @var string|null $csrf_field
  */
 
 $incomingMessages = $incoming ?? [];
@@ -189,6 +190,7 @@ foreach ($outgoingMessages as $msg) {
                                         <div class="read-action-container">
                                             <?php if (!$item['is_read']): ?>
                                                 <form method="POST" action="/mailbox/read" class="mark-read-form inline">
+                                                    <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                                                     <input type="hidden" name="message_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
                                                     <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition">
                                                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -388,13 +390,16 @@ foreach ($outgoingMessages as $msg) {
             }
 
             updateUnreadCount();
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             fetch('/mailbox/read', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': csrfToken
                 },
-                body: 'message_id=' + encodeURIComponent(messageId)
+                body: 'message_id=' + encodeURIComponent(messageId) + '&csrf_token=' + encodeURIComponent(csrfToken)
             }).catch(console.error);
         }
 

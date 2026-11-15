@@ -1,7 +1,13 @@
 <?php
 
 /**
- * @var array{id: int, login: string, role: string}|null $user
+ * @@var array{id: int, login: string, role: string}|null $user
+ * @var string $content Vygenerovaný obsah vnořené šablony
+ * @var string|null $title Titulek stránky
+ * @var string|null $csrf_token Řetězec CSRF tokenu
+ * @var string|null $csrf_field Skrytý formulářový input s CSRF tokenem
+ * @var array<string, string>|null $notifications Flash hlášení
+ * @var int|null $unread_messages_count Počet nepřečtených zpráv pro odznak
  */
 ?>
 <!DOCTYPE html>
@@ -10,6 +16,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrf_token ?? \App\Core\Csrf::getToken(), ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($title ?? 'Aplikace') ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style type="text/tailwindcss">
@@ -34,7 +41,11 @@
                     <?= intval($unread_messages_count ?? 0) ?>
                 </span>
             </a>
+            <?php if (($user['role'] ?? '') === 'admin' || ($user['role'] ?? null) === \App\Models\Role::Admin): ?>
+                <a href="/admin/users" class="text-blue-600 hover:text-blue-800 underline">Administrace</a>
+            <?php endif; ?>
             <form action="/logout" method="POST" class="inline">
+                <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                 <button type="submit">
                     Odhlásit se (<?= htmlspecialchars($user['login'] ?? '') ?>)
                 </button>

@@ -1,3 +1,10 @@
+<?php
+/**
+ * @@var array<string, string>|null $old Původní hodnoty
+ * @var string[]|null $errors Chybová hlášení
+ * @var string|null $csrf_field Skrytý input s CSRF tokenem
+ */
+?>
 <div class="max-w-md mx-auto bg-white rounded-2xl shadow-lg border border-slate-100 p-6 sm:p-8 my-6">
     <div class="mb-6 border-b border-slate-100 pb-4 text-center">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Přihlášení</h1>
@@ -16,6 +23,7 @@
     <?php endif; ?>
 
     <form id="loginForm" method="POST" action="/login" novalidate class="space-y-4">
+        <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
         <div>
             <label for="login" class="block text-sm font-semibold text-slate-700 mb-1">Uživatelské jméno (login):</label>
             <input type="text" id="login" name="login" value="<?= htmlspecialchars($old['login'] ?? '') ?>"
