@@ -1,4 +1,8 @@
 <?php
+/**
+ * @@var array<string, mixed> $user Data přihlášeného uživatele ze session
+ */
+
 use App\Models\Gender;
 use App\Models\Role;
 ?>
@@ -29,10 +33,13 @@ use App\Models\Role;
                 </div>
             </div>
 
-                        <div class="self-start sm:self-end">
+                        <div class="self-start sm:self-end flex flex-col sm:flex-row items-start sm:items-center gap-2">
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-blue-50 text-blue-700 border border-blue-200">
                     Role: <?= htmlspecialchars(Role::tryFrom($user['role'] ?? '')?->translate() ?? ($user['role'] ?? 'Uživatel')) ?>
                 </span>
+                <a href="/profile/edit" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-full transition">
+                    ✏️ Upravit profil
+                </a>
             </div>
         </div>
 
@@ -80,9 +87,17 @@ use App\Models\Role;
             <a href="/" class="w-full sm:w-auto text-center px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
                 &larr; Zpět na hlavní stránku
             </a>
-            <a href="/logout" class="w-full sm:w-auto text-center px-4 py-2.5 text-sm font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
-                Odhlásit se z účtu
-            </a>
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-3">
+                <a href="/profile/edit" class="w-full sm:w-auto text-center px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition shadow-sm">
+                    Upravit profil
+                </a>
+                <form action="/logout" method="POST" class="w-full sm:w-auto inline">
+                    <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
+                    <button type="submit" class="w-full sm:w-auto text-center px-4 py-2.5 text-sm font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">
+                        Odhlásit se z účtu
+                    </button>
+                </form>
+            </div>
         </div>
 
     </div>  
