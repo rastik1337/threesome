@@ -1,6 +1,6 @@
 <?php
 /**
- * @@var array<string, mixed> $user Aktuální údaje uživatele ze session
+ * @var array<string, mixed> $user Aktuální údaje uživatele ze session
  * @var array<string, mixed> $old Původní hodnoty formuláře
  * @var string[] $errors Validační chyby
  * @var string|null $csrf_field Skrytý input s CSRF tokenem

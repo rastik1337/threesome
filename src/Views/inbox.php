@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @@var array{id: int, login: string, role: string}|null $user
+ * @var array{id: int, login: string, role: string}|null $user
  * @var array<int, array<string, mixed>|object>|null $incoming
  * @var array<int, array<string, mixed>|object>|null $outgoing
  * @var array<string, string>|null $notifications

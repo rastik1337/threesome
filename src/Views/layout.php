@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @@var array{id: int, login: string, role: string}|null $user
+ * @var array{id: int, login: string, role: string}|null $user
  * @var string $content Vygenerovaný obsah vnořené šablony
  * @var string|null $title Titulek stránky
  * @var string|null $csrf_token Řetězec CSRF tokenu

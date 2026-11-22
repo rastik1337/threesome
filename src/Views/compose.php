@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @@var array{id: int, login: string, role: string}|null $user
+ * @var array{id: int, login: string, role: string}|null $user
  * @var array<string, string>|null $notifications
  * @var list<string>|null $errors
  * @var array{target_login?: string, subject?: string, body?: string}|null $old

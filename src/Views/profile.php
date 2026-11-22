@@ -1,6 +1,6 @@
 <?php
 /**
- * @@var array<string, mixed> $user Data přihlášeného uživatele ze session
+ * @var array<string, mixed> $user Data přihlášeného uživatele ze session
  */
 
 use App\Models\Gender;

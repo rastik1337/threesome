@@ -1,6 +1,6 @@
 <?php
 /**
- * @@var array{id: int, login: string, role: string}|null $user Přihlášený uživatel nebo null
+ * @var array{id: int, login: string, role: string}|null $user Přihlášený uživatel nebo null
  * @var App\Models\Image[] $images Pole všech fotografií s autory
  * @var string|null $csrf_field Skrytý input s CSRF tokenem
  */

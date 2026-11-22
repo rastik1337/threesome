@@ -1,6 +1,6 @@
 <?php
 /**
- * @@var App\Models\User[] $users Seznam všech uživatelů
+ * @var App\Models\User[] $users Seznam všech uživatelů
  */
 
 use App\Models\Role;
