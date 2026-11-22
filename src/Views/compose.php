@@ -10,7 +10,14 @@ declare(strict_types=1);
  * @var string|null $csrf_field Skrytý input s CSRF tokenem
  */
 
-$prefillTargetLogin = htmlspecialchars((string) ($old['target_login'] ?? $_GET['target_login'] ?? $_GET['to'] ?? ''));
+$targetLoginParam = (string) ($old['target_login'] ?? $_GET['target_login'] ?? $_GET['to'] ?? '');
+if ($targetLoginParam === '' && !empty($_GET['target_id'])) {
+    $tUser = \App\Models\UserRepo::getById((int) $_GET['target_id']);
+    if ($tUser) {
+        $targetLoginParam = $tUser->login;
+    }
+}
+$prefillTargetLogin = htmlspecialchars($targetLoginParam);
 $prefillSubject = htmlspecialchars((string) ($old['subject'] ?? $_GET['subject'] ?? ''));
 $prefillBody = htmlspecialchars((string) ($old['body'] ?? ''));
 $currentLogin = (string) ($user['login'] ?? '');

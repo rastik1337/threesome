@@ -31,7 +31,7 @@ class MessageRepo
     }
 
     /**
-     * Načte všechny odeslané zprávy daného uživatele seřazené od nejnovějších.
+     * Načte všechny odeslané zprávy daného uživatele seřazené od nejnovějších včetně údajů o příjemci.
      *
      * @param int $userId ID odesílatele
      * @return array<int, array<string, mixed>> Seznam řádků odeslaných zpráv
@@ -39,13 +39,20 @@ class MessageRepo
     public static function getOutgoingAll(int $userId): array
     {
         return Database::getStatement(
-            "SELECT * FROM messages WHERE source_id = :id ORDER BY created_at DESC",
+            "SELECT m.*, 
+                    u.login AS target_login, 
+                    u.first_name AS target_first_name, 
+                    u.last_name AS target_last_name
+             FROM messages m
+             LEFT JOIN users u ON u.user_id = m.target_id
+             WHERE m.source_id = :id
+             ORDER BY m.created_at DESC",
             ["id" => $userId],
         )->fetchAll();
     }
 
     /**
-     * Načte všechny přijaté zprávy daného uživatele seřazené od nejnovějších.
+     * Načte všechny přijaté zprávy daného uživatele seřazené od nejnovějších včetně údajů o odesílateli.
      *
      * @param int $userId ID příjemce
      * @return array<int, array<string, mixed>> Seznam řádků přijatých zpráv
@@ -53,7 +60,14 @@ class MessageRepo
     public static function getIncomingAll(int $userId): array
     {
         return Database::getStatement(
-            "SELECT * FROM messages WHERE target_id = :id ORDER BY created_at DESC",
+            "SELECT m.*, 
+                    u.login AS source_login, 
+                    u.first_name AS source_first_name, 
+                    u.last_name AS source_last_name
+             FROM messages m
+             LEFT JOIN users u ON u.user_id = m.source_id
+             WHERE m.target_id = :id
+             ORDER BY m.created_at DESC",
             ["id" => $userId],
         )->fetchAll();
     }

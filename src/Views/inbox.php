@@ -42,17 +42,63 @@ $formatDate = static function (mixed $date): string {
     return '-';
 };
 
-$normalizeMessage = static function (array|object $item) use ($decryptText, $formatDate): array {
+$formatUserName = static function (?string $firstName, ?string $lastName, ?string $login, int $userId): string {
+    $name = trim(($firstName ?? '') . ' ' . ($lastName ?? ''));
+    if ($name !== '' && $login !== null && $login !== '') {
+        return $name . ' (@' . $login . ')';
+    }
+    if ($name !== '') {
+        return $name;
+    }
+    if ($login !== null && $login !== '') {
+        return '@' . $login;
+    }
+    return 'Uživatel #' . $userId;
+};
+
+$normalizeMessage = static function (array|object $item) use ($decryptText, $formatDate, $formatUserName): array {
     $isArr = is_array($item);
     $rawSubject = $isArr ? ($item['subject'] ?? null) : ($item->subject ?? null);
     $rawBody = $isArr ? ($item['body'] ?? '') : ($item->body ?? '');
     $isReadRaw = $isArr ? ($item['is_read'] ?? false) : ($item->is_read ?? false);
     $rawCreatedAt = $isArr ? ($item['created_at'] ?? null) : ($item->created_at ?? null);
 
+    $sourceId = intval($isArr ? ($item['source_id'] ?? 0) : ($item->source_id ?? 0));
+    $sourceLogin = (string) ($isArr ? ($item['source_login'] ?? '') : ($item->source_login ?? ''));
+    $sourceFirstName = $decryptText($isArr ? ($item['source_first_name'] ?? null) : ($item->source_first_name ?? null));
+    $sourceLastName = $decryptText($isArr ? ($item['source_last_name'] ?? null) : ($item->source_last_name ?? null));
+
+    $targetId = intval($isArr ? ($item['target_id'] ?? 0) : ($item->target_id ?? 0));
+    $targetLogin = (string) ($isArr ? ($item['target_login'] ?? '') : ($item->target_login ?? ''));
+    $targetFirstName = $decryptText($isArr ? ($item['target_first_name'] ?? null) : ($item->target_first_name ?? null));
+    $targetLastName = $decryptText($isArr ? ($item['target_last_name'] ?? null) : ($item->target_last_name ?? null));
+
+    if ($sourceLogin === '' && $sourceId > 0) {
+        $sourceUser = \App\Models\UserRepo::getById($sourceId);
+        if ($sourceUser) {
+            $sourceLogin = $sourceUser->login;
+            $sourceFirstName = $sourceUser->first_name;
+            $sourceLastName = $sourceUser->last_name;
+        }
+    }
+
+    if ($targetLogin === '' && $targetId > 0) {
+        $targetUser = \App\Models\UserRepo::getById($targetId);
+        if ($targetUser) {
+            $targetLogin = $targetUser->login;
+            $targetFirstName = $targetUser->first_name;
+            $targetLastName = $targetUser->last_name;
+        }
+    }
+
     return [
         'id' => intval($isArr ? ($item['message_id'] ?? $item['id'] ?? 0) : ($item->message_id ?? $item->id ?? 0)),
-        'source_id' => intval($isArr ? ($item['source_id'] ?? 0) : ($item->source_id ?? 0)),
-        'target_id' => intval($isArr ? ($item['target_id'] ?? 0) : ($item->target_id ?? 0)),
+        'source_id' => $sourceId,
+        'source_login' => $sourceLogin,
+        'source_name' => $formatUserName($sourceFirstName, $sourceLastName, $sourceLogin, $sourceId),
+        'target_id' => $targetId,
+        'target_login' => $targetLogin,
+        'target_name' => $formatUserName($targetFirstName, $targetLastName, $targetLogin, $targetId),
         'subject' => $decryptText($rawSubject),
         'body' => $decryptText($rawBody),
         'is_read' => (bool) $isReadRaw,
@@ -157,7 +203,7 @@ foreach ($outgoingMessages as $msg) {
                                         <div>
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
-                                                    Od: Uživatel #<?= htmlspecialchars((string) $item['source_id']) ?>
+                                                    Od: <?= htmlspecialchars($item['source_name']) ?>
                                                 </span>
                                                 <span class="status-badge text-[11px] font-semibold px-2 py-0.5 rounded-full <?= !$item['is_read'] ? 'bg-red-100 text-red-700' : 'bg-zinc-100 text-zinc-600 font-normal' ?>">
                                                     <?= !$item['is_read'] ? 'Nová' : 'Přečteno' ?>
@@ -201,7 +247,7 @@ foreach ($outgoingMessages as $msg) {
                                                 </span>
                                             <?php endif; ?>
                                         </div>
-                                        <a href="/mailbox/compose?target_id=<?= urlencode((string) $item['source_id']) ?>&subject=<?= urlencode('Re: ' . $item['subject']) ?>" 
+                                        <a href="/mailbox/compose?target_login=<?= urlencode((string) ($item['source_login'] !== '' ? $item['source_login'] : $item['source_id'])) ?>&subject=<?= urlencode('Re: ' . $item['subject']) ?>" 
                                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -244,7 +290,7 @@ foreach ($outgoingMessages as $msg) {
                                         <div>
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
-                                                    Komu: Uživatel #<?= htmlspecialchars((string) $item['target_id']) ?>
+                                                    Komu: <?= htmlspecialchars($item['target_name']) ?>
                                                 </span>
                                                 <?php if ($item['is_read']): ?>
                                                     <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
