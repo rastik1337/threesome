@@ -38,10 +38,24 @@ class MessageRepo
      */
     public static function getOutgoingAll(int $userId): array
     {
-        return Database::getStatement(
-            "SELECT * FROM messages WHERE source_id = :id ORDER BY created_at DESC",
+        $rows = Database::getStatement(
+            "SELECT m.*, u.login AS target_login, u.first_name AS target_first_name, u.last_name AS target_last_name
+             FROM messages m
+             LEFT JOIN users u ON m.target_id = u.user_id
+             WHERE m.source_id = :id
+             ORDER BY m.created_at DESC",
             ["id" => $userId],
         )->fetchAll();
+
+        foreach ($rows as &$row) {
+            $firstName = !empty($row['target_first_name']) ? Encryption::decrypt($row['target_first_name']) : '';
+            $lastName = !empty($row['target_last_name']) ? Encryption::decrypt($row['target_last_name']) : '';
+            $fullName = trim($firstName . ' ' . $lastName);
+            $row['target_name'] = $fullName !== '' ? $fullName : ('@' . ($row['target_login'] ?? ''));
+        }
+        unset($row);
+
+        return $rows;
     }
 
     /**
@@ -52,10 +66,24 @@ class MessageRepo
      */
     public static function getIncomingAll(int $userId): array
     {
-        return Database::getStatement(
-            "SELECT * FROM messages WHERE target_id = :id ORDER BY created_at DESC",
+        $rows = Database::getStatement(
+            "SELECT m.*, u.login AS source_login, u.first_name AS source_first_name, u.last_name AS source_last_name
+             FROM messages m
+             LEFT JOIN users u ON m.source_id = u.user_id
+             WHERE m.target_id = :id
+             ORDER BY m.created_at DESC",
             ["id" => $userId],
         )->fetchAll();
+
+        foreach ($rows as &$row) {
+            $firstName = !empty($row['source_first_name']) ? Encryption::decrypt($row['source_first_name']) : '';
+            $lastName = !empty($row['source_last_name']) ? Encryption::decrypt($row['source_last_name']) : '';
+            $fullName = trim($firstName . ' ' . $lastName);
+            $row['source_name'] = $fullName !== '' ? $fullName : ('@' . ($row['source_login'] ?? ''));
+        }
+        unset($row);
+
+        return $rows;
     }
 
     /**

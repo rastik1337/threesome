@@ -12,12 +12,14 @@ use DateTime;
 class Image
 {
     public readonly int $image_id;
+    public readonly ?int $post_id;
     public readonly int $user_id;
     public string $file_path;
     public ?string $description;
     public readonly DateTime $created_at;
     public readonly ?string $author_login;
     public readonly ?string $author_avatar;
+    public array $images;
 
     /**
      * Konstruktor entity Image.
@@ -29,6 +31,8 @@ class Image
      * @param DateTime $created_at Datum a čas vytvoření
      * @param string|null $author_login Login autora
      * @param string|null $author_avatar Cesta k avataru autora
+     * @param int|null $post_id ID příspěvku
+     * @param array<int, array{image_id: int, file_path: string}> $images Všechny fotografie v příspěvku
      */
     public function __construct(
         int $image_id,
@@ -37,14 +41,18 @@ class Image
         ?string $description,
         DateTime $created_at,
         ?string $author_login = null,
-        ?string $author_avatar = null
+        ?string $author_avatar = null,
+        ?int $post_id = null,
+        array $images = []
     ) {
         $this->image_id = $image_id;
+        $this->post_id = $post_id;
         $this->user_id = $user_id;
         $this->file_path = $file_path;
         $this->description = $description;
         $this->created_at = $created_at;
         $this->author_login = $author_login;
         $this->author_avatar = $author_avatar;
+        $this->images = !empty($images) ? $images : [['image_id' => $image_id, 'file_path' => $file_path]];
     }
 }

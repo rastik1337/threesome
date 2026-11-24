@@ -29,9 +29,19 @@ CREATE TABLE messages (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE posts (
+    post_id SERIAL PRIMARY KEY,
+
+    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    description TEXT,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE images (
     image_id SERIAL PRIMARY KEY,
 
+    post_id INT REFERENCES posts(post_id) ON DELETE CASCADE,
     user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
     file_path VARCHAR(255) NOT NULL,
     description TEXT,

@@ -55,4 +55,17 @@ class User
         $this->created_at = $created_at;
         $this->avatar_path = $avatar_path;
     }
+
+    /**
+     * Vrátí formátované celé jméno uživatele ("Jméno Příjmení"),
+     * případně fallback na "@login", pokud jméno není nastaveno.
+     */
+    public function getDisplayName(): string
+    {
+        $fullName = trim($this->first_name . ' ' . $this->last_name);
+        if ($fullName !== '') {
+            return $fullName;
+        }
+        return '@' . $this->login;
+    }
 }
