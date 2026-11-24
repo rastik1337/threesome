@@ -49,15 +49,39 @@ class MailboxController extends Controller
     }
 
     /**
+     * Vrátí seznam ostatních registrovaných uživatelů pro našeptávač příjemců.
+     *
+     * @param int $currentUserId ID přihlášeného uživatele
+     * @return array<int, array{login: string, name: string}>
+     */
+    private function getRecipientsList(int $currentUserId): array
+    {
+        $allUsers = UserRepo::getAll();
+        $recipients = [];
+        foreach ($allUsers as $u) {
+            if ($u->user_id === $currentUserId) {
+                continue;
+            }
+            $recipients[] = [
+                'login' => $u->login,
+                'name' => $u->getDisplayName(),
+            ];
+        }
+        return $recipients;
+    }
+
+    /**
      * Zobrazí formulář pro vytvoření a odeslání nové interní zprávy.
      * Vyžaduje přihlášení (requireAuth).
      */
     public function compose(): void
     {
         $this->requireAuth();
+        $userId = intval($_SESSION["user"]["id"]);
 
         $this->render("compose", [
             "title" => "Nová zpráva",
+            "recipients" => $this->getRecipientsList($userId),
         ]);
     }
 
@@ -92,7 +116,7 @@ class MailboxController extends Controller
         $this->requireCsrf();
 
         $userId = intval($_SESSION["user"]["id"]);
-        $targetLogin = trim((string) ($_POST["target_login"] ?? ""));
+        $targetLogin = ltrim(trim((string) ($_POST["target_login"] ?? "")), '@');
         $subject = trim((string) ($_POST["subject"] ?? ""));
         $body = trim((string) ($_POST["body"] ?? ""));
 
@@ -118,6 +142,7 @@ class MailboxController extends Controller
             $this->render("compose", [
                 "title" => "Nová zpráva",
                 "errors" => $errors,
+                "recipients" => $this->getRecipientsList($userId),
                 "old" => [
                     "target_login" => $targetLogin,
                     "subject" => $subject,
@@ -139,6 +164,7 @@ class MailboxController extends Controller
             $this->render("compose", [
                 "title" => "Nová zpráva",
                 "errors" => ["Nastala chyba při odesílání zprávy. Zkuste to prosím znovu."],
+                "recipients" => $this->getRecipientsList($userId),
                 "old" => [
                     "target_login" => $targetLogin,
                     "subject" => $subject,

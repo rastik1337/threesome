@@ -140,8 +140,6 @@ class AuthController extends Controller
             }
         } elseif (isset($_FILES['avatar']) && in_array($_FILES['avatar']['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
             $errors[] = 'Profilová fotografie je příliš velká (překročila limit velikosti).';
-        } else {
-            $errors[] = 'Vyberte profilovou fotografii.';
         }
 
         if (empty($errors)) {
@@ -167,6 +165,9 @@ class AuthController extends Controller
         }
 
         if (!empty($errors)) {
+            if ($avatarPath !== null) {
+                ImageService::deleteFile($avatarPath);
+            }
             $this->render('register', [
                 'title' => 'Registrace',
                 'errors' => $errors,
