@@ -77,8 +77,8 @@
         </div>
 
         <div>
-            <label for="avatar" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">Profilová fotografie (PNG, GIF, BMP, TIFF, JPEG):</label>
-            <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff" required
+            <label for="avatar" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">Profilová fotografie (volitelná, PNG, GIF, BMP, TIFF, JPEG):</label>
+            <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff"
                 class="block w-full text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-800 hover:file:bg-zinc-200 cursor-pointer border border-zinc-300 rounded-xl p-1 bg-zinc-50/50">
             <div id="avatarError" class="text-red-600 text-xs mt-1 min-h-[1rem]"></div>
         </div>
@@ -188,7 +188,7 @@
                 validate: () => {
                     const files = fields.avatar.input.files;
                     if (!files || files.length === 0) {
-                        return 'Vyberte profilovou fotografii.';
+                        return '';
                     }
                     const allowed = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff'];
                     const ext = files[0].name.split('.').pop().toLowerCase();

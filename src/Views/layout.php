@@ -19,6 +19,11 @@
     <meta name="csrf-token" content="<?= htmlspecialchars($csrf_token ?? \App\Core\Csrf::getToken(), ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($title ?? 'Aplikace') ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html {
+            font-size: 125%;
+        }
+    </style>
 </head>
 
 <body class="min-h-full flex flex-col font-sans text-zinc-900 bg-zinc-50 antialiased">

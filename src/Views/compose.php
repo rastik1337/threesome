@@ -10,7 +10,14 @@ declare(strict_types=1);
  * @var string|null $csrf_field Skrytý input s CSRF tokenem
  */
 
-$prefillTargetLogin = htmlspecialchars((string) ($old['target_login'] ?? $_GET['target_login'] ?? $_GET['to'] ?? ''));
+$prefillTargetLogin = (string) ($old['target_login'] ?? $_GET['target_login'] ?? $_GET['to'] ?? '');
+if ($prefillTargetLogin === '' && !empty($_GET['target_id'])) {
+    $tUser = \App\Models\UserRepo::getById((int) $_GET['target_id']);
+    if ($tUser) {
+        $prefillTargetLogin = $tUser->login;
+    }
+}
+$prefillTargetLogin = htmlspecialchars($prefillTargetLogin);
 $prefillSubject = htmlspecialchars((string) ($old['subject'] ?? $_GET['subject'] ?? ''));
 $prefillBody = htmlspecialchars((string) ($old['body'] ?? ''));
 $currentLogin = (string) ($user['login'] ?? '');
@@ -80,8 +87,15 @@ $currentLogin = (string) ($user['login'] ?? '');
                            value="<?= $prefillTargetLogin ?>"
                            placeholder="např. novak"
                            autocomplete="off"
+                           list="recipientsList"
                            class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
-                    <p class="text-[11px] text-zinc-400 mt-1">Zadejte přihlašovací jméno pro doručení.</p>
+                    <datalist id="recipientsList">
+                        <?php foreach ($recipients ?? [] as $r): ?>
+                            <option value="<?= htmlspecialchars($r['login']) ?>"><?= htmlspecialchars($r['name']) ?> (@<?= htmlspecialchars($r['login']) ?>)</option>
+                        <?php endforeach; ?>
+                    </datalist>
+                    <div id="recipientHint" class="text-xs text-emerald-600 font-medium mt-1 min-h-[1.25rem]"></div>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Zadejte přihlašovací jméno pro doručení.</p>
                     <div id="targetLoginError" class="text-red-600 text-xs mt-0.5 min-h-[1rem]"></div>
                 </div>
 
@@ -123,6 +137,23 @@ $currentLogin = (string) ($user['login'] ?? '');
     (function() {
         const form = document.getElementById('sendMessageForm');
         const currentLogin = <?= json_encode($currentLogin) ?>.toLowerCase();
+        const recipientsData = <?= json_encode($recipients ?? []) ?>;
+        const hintEl = document.getElementById('recipientHint');
+
+        function updateRecipientHint(val) {
+            if (!hintEl) return;
+            const cleanVal = (val || '').trim().replace(/^@/, '').toLowerCase();
+            if (!cleanVal) {
+                hintEl.textContent = '';
+                return;
+            }
+            const found = recipientsData.find(r => r.login.toLowerCase() === cleanVal);
+            if (found) {
+                hintEl.textContent = 'Adresát: ' + found.name + ' (@' + found.login + ')';
+            } else {
+                hintEl.textContent = '';
+            }
+        }
 
         const fields = {
             target_login: {
@@ -133,7 +164,8 @@ $currentLogin = (string) ($user['login'] ?? '');
                     if (!trimmed) {
                         return 'Zadejte přihlašovací jméno příjemce.';
                     }
-                    if (currentLogin && trimmed.toLowerCase() === currentLogin) {
+                    const clean = trimmed.replace(/^@/, '').toLowerCase();
+                    if (currentLogin && clean === currentLogin) {
                         return 'Nemůžete poslat zprávu sami sobě.';
                     }
                     return '';
@@ -185,8 +217,18 @@ $currentLogin = (string) ($user['login'] ?? '');
             });
             input.addEventListener('input', () => {
                 validateSingle(key);
+                if (key === 'target_login') {
+                    updateRecipientHint(input.value);
+                }
+            });
+            input.addEventListener('change', () => {
+                if (key === 'target_login') {
+                    validateSingle(key);
+                    updateRecipientHint(input.value);
+                }
             });
         });
+        updateRecipientHint(fields.target_login.input.value);
 
         form.addEventListener('submit', (e) => {
             let formValid = true;

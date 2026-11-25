@@ -53,6 +53,10 @@ $normalizeMessage = static function (array|object $item) use ($decryptText, $for
         'id' => intval($isArr ? ($item['message_id'] ?? $item['id'] ?? 0) : ($item->message_id ?? $item->id ?? 0)),
         'source_id' => intval($isArr ? ($item['source_id'] ?? 0) : ($item->source_id ?? 0)),
         'target_id' => intval($isArr ? ($item['target_id'] ?? 0) : ($item->target_id ?? 0)),
+        'source_name' => $isArr ? ($item['source_name'] ?? null) : ($item->source_name ?? null),
+        'source_login' => $isArr ? ($item['source_login'] ?? null) : ($item->source_login ?? null),
+        'target_name' => $isArr ? ($item['target_name'] ?? null) : ($item->target_name ?? null),
+        'target_login' => $isArr ? ($item['target_login'] ?? null) : ($item->target_login ?? null),
         'subject' => $decryptText($rawSubject),
         'body' => $decryptText($rawBody),
         'is_read' => (bool) $isReadRaw,
@@ -157,7 +161,7 @@ foreach ($outgoingMessages as $msg) {
                                         <div>
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
-                                                    Od: Uživatel #<?= htmlspecialchars((string) $item['source_id']) ?>
+                                                    Od: <?= htmlspecialchars($item['source_name'] ?? ('@' . ($item['source_login'] ?? 'Uživatel #' . $item['source_id']))) ?>
                                                 </span>
                                                 <span class="status-badge text-[11px] font-semibold px-2 py-0.5 rounded-full <?= !$item['is_read'] ? 'bg-red-100 text-red-700' : 'bg-zinc-100 text-zinc-600 font-normal' ?>">
                                                     <?= !$item['is_read'] ? 'Nová' : 'Přečteno' ?>
@@ -176,6 +180,12 @@ foreach ($outgoingMessages as $msg) {
                                     </div>
                                 </summary>
                                 <div class="px-4 pb-4 pt-2 border-t border-zinc-100 bg-zinc-50/50">
+                                    <div class="mb-2.5 text-xs text-zinc-500">
+                                        Odesílatel: <span class="font-semibold text-zinc-800"><?= htmlspecialchars($item['source_name'] ?? ('@' . ($item['source_login'] ?? 'Uživatel #' . $item['source_id']))) ?></span>
+                                        <?php if (!empty($item['source_login'])): ?>
+                                            <span class="text-zinc-400">(@<?= htmlspecialchars($item['source_login']) ?>)</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
                                         <?= nl2br(htmlspecialchars($item['body'])) ?>
                                     </div>
@@ -201,7 +211,7 @@ foreach ($outgoingMessages as $msg) {
                                                 </span>
                                             <?php endif; ?>
                                         </div>
-                                        <a href="/mailbox/compose?target_id=<?= urlencode((string) $item['source_id']) ?>&subject=<?= urlencode('Re: ' . $item['subject']) ?>" 
+                                        <a href="/mailbox/compose?target_login=<?= urlencode((string) ($item['source_login'] ?? '')) ?>&target_id=<?= urlencode((string) $item['source_id']) ?>&subject=<?= urlencode('Re: ' . $item['subject']) ?>" 
                                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -244,7 +254,7 @@ foreach ($outgoingMessages as $msg) {
                                         <div>
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
-                                                    Komu: Uživatel #<?= htmlspecialchars((string) $item['target_id']) ?>
+                                                    Komu: <?= htmlspecialchars($item['target_name'] ?? ('@' . ($item['target_login'] ?? 'Uživatel #' . $item['target_id']))) ?>
                                                 </span>
                                                 <?php if ($item['is_read']): ?>
                                                     <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
@@ -272,6 +282,12 @@ foreach ($outgoingMessages as $msg) {
                                     </div>
                                 </summary>
                                 <div class="px-4 pb-4 pt-2 border-t border-zinc-100 bg-zinc-50/50">
+                                    <div class="mb-2.5 text-xs text-zinc-500">
+                                        Příjemce: <span class="font-semibold text-zinc-800"><?= htmlspecialchars($item['target_name'] ?? ('@' . ($item['target_login'] ?? 'Uživatel #' . $item['target_id']))) ?></span>
+                                        <?php if (!empty($item['target_login'])): ?>
+                                            <span class="text-zinc-400">(@<?= htmlspecialchars($item['target_login']) ?>)</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
                                         <?= nl2br(htmlspecialchars($item['body'])) ?>
                                     </div>
