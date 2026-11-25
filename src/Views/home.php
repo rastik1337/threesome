@@ -75,14 +75,14 @@
                     <article class="break-inside-avoid bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 border border-zinc-200 group mb-4">
                         
                         <?php if (count($image->images) > 1): ?>
-                                                        <div class="relative overflow-hidden bg-zinc-100 cursor-pointer card-carousel group/carousel" 
+                                                        <div class="relative overflow-hidden bg-zinc-100 cursor-pointer card-carousel group/carousel aspect-[3/4]" 
                                  data-card-index="<?= $cIndex ?>" 
                                  onclick="openGalleryModal(<?= $cIndex ?>, getCardActiveSlide(this))">
                                 
                                 <?php foreach ($image->images as $idx => $subImg): ?>
                                     <img src="/uploads/<?= htmlspecialchars($subImg['file_path']) ?>" 
                                          alt="<?= htmlspecialchars($image->description ?? 'Fotografie') ?>" 
-                                         class="carousel-slide w-full h-auto object-cover transition-transform duration-200 group-hover:scale-[1.02] <?= $idx === 0 ? 'block' : 'hidden' ?>"
+                                         class="carousel-slide w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02] <?= $idx === 0 ? 'block' : 'hidden' ?>"
                                          data-slide-index="<?= $idx ?>">
                                 <?php endforeach; ?>
 
