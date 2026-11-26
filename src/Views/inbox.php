@@ -53,6 +53,7 @@ $normalizeMessage = static function (array|object $item) use ($decryptText, $for
         'id' => intval($isArr ? ($item['message_id'] ?? $item['id'] ?? 0) : ($item->message_id ?? $item->id ?? 0)),
         'source_id' => intval($isArr ? ($item['source_id'] ?? 0) : ($item->source_id ?? 0)),
         'target_id' => intval($isArr ? ($item['target_id'] ?? 0) : ($item->target_id ?? 0)),
+        'reply_to_id' => !empty($isArr ? ($item['reply_to_id'] ?? null) : ($item->reply_to_id ?? null)) ? intval($isArr ? $item['reply_to_id'] : $item->reply_to_id) : null,
         'source_name' => $isArr ? ($item['source_name'] ?? null) : ($item->source_name ?? null),
         'source_login' => $isArr ? ($item['source_login'] ?? null) : ($item->source_login ?? null),
         'target_name' => $isArr ? ($item['target_name'] ?? null) : ($item->target_name ?? null),
@@ -61,6 +62,7 @@ $normalizeMessage = static function (array|object $item) use ($decryptText, $for
         'body' => $decryptText($rawBody),
         'is_read' => (bool) $isReadRaw,
         'created_at_formatted' => $formatDate($rawCreatedAt),
+        'thread' => $isArr ? ($item['thread'] ?? []) : ($item->thread ?? []),
     ];
 };
 
@@ -189,6 +191,79 @@ foreach ($outgoingMessages as $msg) {
                                     <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
                                         <?= nl2br(htmlspecialchars($item['body'])) ?>
                                     </div>
+
+                                    <?php if (!empty($item['thread']) && count($item['thread']) > 1): ?>
+                                        <div class="mt-3.5 pt-3 border-t border-zinc-200/70">
+                                            <h5 class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                                                </svg>
+                                                Historie konverzace (<?= count($item['thread']) ?> zpráv)
+                                            </h5>
+                                            <div class="space-y-2 border-l-2 border-zinc-200 pl-3 ml-1">
+                                                <?php foreach ($item['thread'] as $tMsg): 
+                                                    $isCurrent = intval($tMsg['message_id']) === intval($item['id']);
+                                                    $tCreated = !empty($tMsg['created_at']) ? (new DateTime($tMsg['created_at']))->format('d. m. Y H:i') : '';
+                                                ?>
+                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-200/80' ?>">
+                                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                                <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
+                                                                <?php if (!empty($tMsg['author_login'])): ?>
+                                                                    <span class="text-zinc-400">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                <?php endif; ?>
+                                                                <?php if ($isCurrent): ?>
+                                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                            <time class="text-[11px] text-zinc-400 shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                        </div>
+                                                        <?php if (!empty($tMsg['subject'])): ?>
+                                                            <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
+                                                        <?php endif; ?>
+                                                        <div class="text-zinc-600 whitespace-pre-line leading-relaxed"><?= nl2br(htmlspecialchars($tMsg['body'])) ?></div>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <?php if (!empty($item['thread']) && count($item['thread']) > 1): ?>
+                                        <div class="mt-3.5 pt-3 border-t border-zinc-200/70">
+                                            <h5 class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                                                </svg>
+                                                Historie konverzace (<?= count($item['thread']) ?> zpráv)
+                                            </h5>
+                                            <div class="space-y-2 border-l-2 border-zinc-200 pl-3 ml-1">
+                                                <?php foreach ($item['thread'] as $tMsg): 
+                                                    $isCurrent = intval($tMsg['message_id']) === intval($item['id']);
+                                                    $tCreated = !empty($tMsg['created_at']) ? (new DateTime($tMsg['created_at']))->format('d. m. Y H:i') : '';
+                                                ?>
+                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-200/80' ?>">
+                                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                                <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
+                                                                <?php if (!empty($tMsg['author_login'])): ?>
+                                                                    <span class="text-zinc-400">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                <?php endif; ?>
+                                                                <?php if ($isCurrent): ?>
+                                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                            <time class="text-[11px] text-zinc-400 shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                        </div>
+                                                        <?php if (!empty($tMsg['subject'])): ?>
+                                                            <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
+                                                        <?php endif; ?>
+                                                        <div class="text-zinc-600 whitespace-pre-line leading-relaxed"><?= nl2br(htmlspecialchars($tMsg['body'])) ?></div>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
                                         <div class="read-action-container">
                                             <?php if (!$item['is_read']): ?>
@@ -211,7 +286,7 @@ foreach ($outgoingMessages as $msg) {
                                                 </span>
                                             <?php endif; ?>
                                         </div>
-                                        <a href="/mailbox/compose?target_login=<?= urlencode((string) ($item['source_login'] ?? '')) ?>&target_id=<?= urlencode((string) $item['source_id']) ?>&subject=<?= urlencode('Re: ' . $item['subject']) ?>" 
+                                        <a href="/mailbox/compose?target_login=<?= urlencode((string) ($item['source_login'] ?? '')) ?>&target_id=<?= urlencode((string) $item['source_id']) ?>&subject=<?= urlencode('Re: ' . $item['subject']) ?>&reply_to_id=<?= urlencode((string) $item['id']) ?>" 
                                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -291,6 +366,42 @@ foreach ($outgoingMessages as $msg) {
                                     <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
                                         <?= nl2br(htmlspecialchars($item['body'])) ?>
                                     </div>
+
+                                    <?php if (!empty($item['thread']) && count($item['thread']) > 1): ?>
+                                        <div class="mt-3.5 pt-3 border-t border-zinc-200/70">
+                                            <h5 class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                                                </svg>
+                                                Historie konverzace (<?= count($item['thread']) ?> zpráv)
+                                            </h5>
+                                            <div class="space-y-2 border-l-2 border-zinc-200 pl-3 ml-1">
+                                                <?php foreach ($item['thread'] as $tMsg): 
+                                                    $isCurrent = intval($tMsg['message_id']) === intval($item['id']);
+                                                    $tCreated = !empty($tMsg['created_at']) ? (new DateTime($tMsg['created_at']))->format('d. m. Y H:i') : '';
+                                                ?>
+                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-200/80' ?>">
+                                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                                <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
+                                                                <?php if (!empty($tMsg['author_login'])): ?>
+                                                                    <span class="text-zinc-400">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                <?php endif; ?>
+                                                                <?php if ($isCurrent): ?>
+                                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                            <time class="text-[11px] text-zinc-400 shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                        </div>
+                                                        <?php if (!empty($tMsg['subject'])): ?>
+                                                            <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
+                                                        <?php endif; ?>
+                                                        <div class="text-zinc-600 whitespace-pre-line leading-relaxed"><?= nl2br(htmlspecialchars($tMsg['body'])) ?></div>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </details>
                         <?php endforeach; ?>

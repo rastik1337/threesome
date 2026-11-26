@@ -21,6 +21,23 @@ $prefillTargetLogin = htmlspecialchars($prefillTargetLogin);
 $prefillSubject = htmlspecialchars((string) ($old['subject'] ?? $_GET['subject'] ?? ''));
 $prefillBody = htmlspecialchars((string) ($old['body'] ?? ''));
 $currentLogin = (string) ($user['login'] ?? '');
+
+$replyToId = !empty($reply_to_id) ? (int) $reply_to_id : (!empty($_GET['reply_to_id']) ? (int) $_GET['reply_to_id'] : (!empty($old['reply_to_id']) ? (int) $old['reply_to_id'] : null));
+$parentMessage = $parent_message ?? ($replyToId ? \App\Models\MessageRepo::getById($replyToId) : null);
+if ($parentMessage) {
+    if ($prefillSubject === '' && !empty($parentMessage->subject)) {
+        $parentSubj = $parentMessage->subject;
+        $prefillSubject = htmlspecialchars(str_starts_with(strtolower($parentSubj), 're:') ? $parentSubj : 'Re: ' . $parentSubj);
+    }
+    if ($prefillTargetLogin === '') {
+        $currentUid = intval($user['id'] ?? 0);
+        $replyUserId = ($parentMessage->target_id === $currentUid) ? $parentMessage->source_id : $parentMessage->target_id;
+        $replyU = \App\Models\UserRepo::getById($replyUserId);
+        if ($replyU) {
+            $prefillTargetLogin = htmlspecialchars($replyU->login);
+        }
+    }
+}
 ?>
 
 <div class="max-w-4xl mx-auto my-3 sm:my-6 bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
@@ -57,8 +74,29 @@ $currentLogin = (string) ($user['login'] ?? '');
         </div>
     <?php endif; ?>
 
+        <?php if ($parentMessage): 
+        $parentAuthor = \App\Models\UserRepo::getById($parentMessage->source_id);
+        $parentAuthorName = $parentAuthor ? $parentAuthor->getDisplayName() : ('@' . ($parentAuthor->login ?? ''));
+    ?>
+        <div class="mx-5 mt-4 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-600 mb-1">
+                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                Odpověď na zprávu od <span class="text-zinc-800"><?= htmlspecialchars($parentAuthorName) ?></span>:
+            </div>
+            <?php if (!empty($parentMessage->subject)): ?>
+                <div class="text-xs font-semibold text-zinc-700 mb-1">Předmět: <?= htmlspecialchars($parentMessage->subject) ?></div>
+            <?php endif; ?>
+            <div class="text-xs text-zinc-600 bg-white p-2.5 rounded-lg border border-zinc-200 line-clamp-4 whitespace-pre-line leading-relaxed"><?= nl2br(htmlspecialchars($parentMessage->body)) ?></div>
+        </div>
+    <?php endif; ?>
+
         <form id="sendMessageForm" method="POST" action="/mailbox/send" novalidate class="p-5 sm:p-6 space-y-4">
         <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
+        <?php if ($replyToId): ?>
+            <input type="hidden" name="reply_to_id" value="<?= htmlspecialchars((string) $replyToId) ?>">
+        <?php endif; ?>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             
