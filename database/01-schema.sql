@@ -22,6 +22,7 @@ CREATE TABLE messages (
 
     source_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     target_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    reply_to_id INT REFERENCES messages(message_id) ON DELETE SET NULL,
     subject VARCHAR(255),
     body TEXT NOT NULL,
     is_read BOOLEAN DEFAULT FALSE,
