@@ -35,6 +35,19 @@ class MailboxController extends Controller
         try {
             $incoming = MessageRepo::getIncomingAll($userId);
             $outgoing = MessageRepo::getOutgoingAll($userId);
+
+            // Připojení historie vlákna (threads) ke zprávám pro kompletní zobrazení konverzace
+            foreach ($incoming as &$msg) {
+                $msgId = intval($msg['message_id'] ?? $msg['id'] ?? 0);
+                $msg['thread'] = $msgId > 0 ? MessageRepo::getThread($msgId) : [];
+            }
+            unset($msg);
+
+            foreach ($outgoing as &$msg) {
+                $msgId = intval($msg['message_id'] ?? $msg['id'] ?? 0);
+                $msg['thread'] = $msgId > 0 ? MessageRepo::getThread($msgId) : [];
+            }
+            unset($msg);
         } catch (Throwable) {
             $this->setNotification("error", "Nepodařilo se načíst zprávy. Zkuste to prosím později.");
             $incoming = [];
@@ -79,9 +92,21 @@ class MailboxController extends Controller
         $this->requireAuth();
         $userId = intval($_SESSION["user"]["id"]);
 
+        $replyToId = isset($_GET['reply_to_id']) && is_numeric($_GET['reply_to_id']) ? intval($_GET['reply_to_id']) : null;
+        $parentMessage = null;
+        if ($replyToId !== null) {
+            try {
+                $parentMessage = MessageRepo::getById($replyToId);
+            } catch (Throwable) {
+                $parentMessage = null;
+            }
+        }
+
         $this->render("compose", [
             "title" => "Nová zpráva",
             "recipients" => $this->getRecipientsList($userId),
+            "reply_to_id" => $replyToId,
+            "parent_message" => $parentMessage,
         ]);
     }
 
@@ -119,6 +144,9 @@ class MailboxController extends Controller
         $targetLogin = ltrim(trim((string) ($_POST["target_login"] ?? "")), '@');
         $subject = trim((string) ($_POST["subject"] ?? ""));
         $body = trim((string) ($_POST["body"] ?? ""));
+        $replyToId = isset($_POST["reply_to_id"]) && is_numeric($_POST["reply_to_id"]) && intval($_POST["reply_to_id"]) > 0
+            ? intval($_POST["reply_to_id"])
+            : null;
 
         $errors = [];
         $target = UserRepo::getByLogin($targetLogin);
@@ -139,14 +167,18 @@ class MailboxController extends Controller
         }
 
         if (!empty($errors)) {
+            $parentMessage = $replyToId !== null ? MessageRepo::getById($replyToId) : null;
             $this->render("compose", [
                 "title" => "Nová zpráva",
                 "errors" => $errors,
                 "recipients" => $this->getRecipientsList($userId),
+                "reply_to_id" => $replyToId,
+                "parent_message" => $parentMessage,
                 "old" => [
                     "target_login" => $targetLogin,
                     "subject" => $subject,
                     "body" => $body,
+                    "reply_to_id" => $replyToId,
                 ],
             ]);
             return;
@@ -159,16 +191,21 @@ class MailboxController extends Controller
                 "target_id" => $target->user_id,
                 "subject" => $subject !== "" ? Encryption::encrypt($subject) : null,
                 "body" => Encryption::encrypt($body),
+                "reply_to_id" => $replyToId,
             ]);
         } catch (Throwable) {
+            $parentMessage = $replyToId !== null ? MessageRepo::getById($replyToId) : null;
             $this->render("compose", [
                 "title" => "Nová zpráva",
                 "errors" => ["Nastala chyba při odesílání zprávy. Zkuste to prosím znovu."],
                 "recipients" => $this->getRecipientsList($userId),
+                "reply_to_id" => $replyToId,
+                "parent_message" => $parentMessage,
                 "old" => [
                     "target_login" => $targetLogin,
                     "subject" => $subject,
                     "body" => $body,
+                    "reply_to_id" => $replyToId,
                 ],
             ]);
             return;
