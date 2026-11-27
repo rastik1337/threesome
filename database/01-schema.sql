@@ -49,3 +49,13 @@ CREATE TABLE images (
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE comments (
+    comment_id SERIAL PRIMARY KEY,
+
+    image_id INT NOT NULL REFERENCES images(image_id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
