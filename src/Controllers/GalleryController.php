@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Models\CommentRepo;
 use App\Models\ImageRepo;
 use App\Services\ImageService;
 use Exception;
@@ -163,5 +164,106 @@ class GalleryController extends Controller
 
         $this->setNotification('success', 'Fotografie byla smazána.');
         $this->redirect('/');
+    }
+
+    /**
+     * Asynchronní AJAX endpoint pro načtení komentářů k dané fotografii.
+     * GET /gallery/comments?image_id={id}
+     */
+    public function getComments(): void
+    {
+        $imageId = intval($_GET['image_id'] ?? 0);
+        if ($imageId <= 0) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Neplatné ID fotografie.']);
+            exit;
+        }
+
+        try {
+            $comments = CommentRepo::getByImage($imageId);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'success' => true,
+                'comments' => $comments,
+            ]);
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Chyba při načítání komentářů.']);
+        }
+        exit;
+    }
+
+    /**
+     * Asynchronní AJAX endpoint pro přidání nového komentáře k fotografii.
+     * POST /gallery/comment
+     * Vyžaduje přihlášení a platný CSRF token.
+     */
+    public function addComment(): void
+    {
+        if (!isset($_SESSION['user'])) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Pro přidání komentáře se musíte přihlásit.']);
+            exit;
+        }
+
+        $this->requireCsrf();
+
+        $imageId = intval($_POST['image_id'] ?? 0);
+        $body = trim((string) ($_POST['body'] ?? ''));
+
+        // Podpora pro JSON tělo požadavku
+        if ($imageId <= 0 || $body === '') {
+            $input = json_decode(file_get_contents('php://input'), true);
+            if (is_array($input)) {
+                if ($imageId <= 0 && isset($input['image_id'])) {
+                    $imageId = intval($input['image_id']);
+                }
+                if ($body === '' && isset($input['body'])) {
+                    $body = trim((string) $input['body']);
+                }
+            }
+        }
+
+        if ($imageId <= 0) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Neplatné ID fotografie.']);
+            exit;
+        }
+
+        if ($body === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Vyplňte text komentáře.']);
+            exit;
+        }
+
+        if (strlen($body) > 5000) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Komentář je příliš dlouhý (maximum je 5 000 znaků).']);
+            exit;
+        }
+
+        $userId = intval($_SESSION['user']['id']);
+
+        try {
+            $commentId = CommentRepo::create($imageId, $userId, $body);
+            $comment = CommentRepo::getById($commentId);
+
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'success' => true,
+                'comment' => $comment,
+            ]);
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Chyba při ukládání komentáře.']);
+        }
+        exit;
     }
 }

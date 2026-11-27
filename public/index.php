@@ -44,6 +44,8 @@ Router::post('/admin/users/edit', [AdminController::class, 'update']);
 // 4. Správa fotografií (Nahrávání a mazání)
 Router::post('/gallery/upload', [GalleryController::class, 'handleUpload']);
 Router::post('/gallery/delete', [GalleryController::class, 'delete']);
+Router::get('/gallery/comments', [GalleryController::class, 'getComments']);
+Router::post('/gallery/comment', [GalleryController::class, 'addComment']);
 Router::get('/login', [AuthController::class, 'login']);
 Router::post('/login', [AuthController::class, 'handleLogin']);
 Router::get('/register', [AuthController::class, 'register']);
