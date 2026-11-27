@@ -101,7 +101,7 @@ if ($parentMessage) {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             
                         <div class="flex flex-col h-full">
-                <label for="body" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
+                <label for="body" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">
                     Text zprávy: <span class="text-red-600">*</span>
                 </label>
                 <textarea id="body" 
@@ -110,35 +110,31 @@ if ($parentMessage) {
                           required 
                           placeholder="Sem napište obsah vaší zprávy..."
                           class="w-full flex-1 min-h-[140px] px-3.5 py-2.5 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors resize-none"><?= $prefillBody ?></textarea>
-                <div id="bodyError" class="text-red-600 text-xs mt-1 min-h-[1rem]"></div>
+                <div id="bodyError" class="text-red-600 text-xs mt-1 empty:hidden"></div>
             </div>
 
-                        <div class="space-y-3.5">
-                                <div>
-                    <label for="target_login" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
+                        <div class="space-y-4">
+                                <div class="relative">
+                    <label for="target_login" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">
                         Příjemce (uživatelské jméno / login): <span class="text-red-600">*</span>
                     </label>
-                    <input type="text" 
-                           id="target_login" 
-                           name="target_login" 
-                           required 
-                           value="<?= $prefillTargetLogin ?>"
-                           placeholder="např. novak"
-                           autocomplete="off"
-                           list="recipientsList"
-                           class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
-                    <datalist id="recipientsList">
-                        <?php foreach ($recipients ?? [] as $r): ?>
-                            <option value="<?= htmlspecialchars($r['login']) ?>"><?= htmlspecialchars($r['name']) ?> (@<?= htmlspecialchars($r['login']) ?>)</option>
-                        <?php endforeach; ?>
-                    </datalist>
-                    <div id="recipientHint" class="text-xs text-emerald-600 font-medium mt-1 min-h-[1.25rem]"></div>
-                    <p class="text-[11px] text-zinc-400 mt-0.5">Zadejte přihlašovací jméno pro doručení.</p>
-                    <div id="targetLoginError" class="text-red-600 text-xs mt-0.5 min-h-[1rem]"></div>
+                    <div class="relative">
+                        <input type="text" 
+                               id="target_login" 
+                               name="target_login" 
+                               required 
+                               value="<?= $prefillTargetLogin ?>"
+                               placeholder="např. novak"
+                               autocomplete="off"
+                               class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
+                                                <div id="recipientsDropdown" class="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-zinc-200 z-30 max-h-48 overflow-y-auto hidden"></div>
+                    </div>
+                    <div id="recipientHint" class="text-xs text-emerald-600 font-medium mt-1 empty:hidden"></div>
+                    <div id="targetLoginError" class="text-red-600 text-xs mt-1 empty:hidden"></div>
                 </div>
 
                                 <div>
-                    <label for="subject" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
+                    <label for="subject" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">
                         Předmět zprávy <span class="text-zinc-400 font-normal lowercase">(volitelné)</span>:
                     </label>
                     <input type="text" 
@@ -148,7 +144,7 @@ if ($parentMessage) {
                            placeholder="např. Dotaz k fotografii"
                            maxlength="255"
                            class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
-                    <div id="subjectError" class="text-red-600 text-xs mt-0.5 min-h-[1rem]"></div>
+                    <div id="subjectError" class="text-red-600 text-xs mt-1 empty:hidden"></div>
                 </div>
             </div>
 
@@ -177,6 +173,9 @@ if ($parentMessage) {
         const currentLogin = <?= json_encode($currentLogin) ?>.toLowerCase();
         const recipientsData = <?= json_encode($recipients ?? []) ?>;
         const hintEl = document.getElementById('recipientHint');
+        const targetInput = document.getElementById('target_login');
+        const dropdown = document.getElementById('recipientsDropdown');
+        let selectedIndex = -1;
 
         function updateRecipientHint(val) {
             if (!hintEl) return;
@@ -191,6 +190,137 @@ if ($parentMessage) {
             } else {
                 hintEl.textContent = '';
             }
+        }
+
+        function filterRecipients(query) {
+            const clean = (query || '').trim().replace(/^@/, '').toLowerCase();
+            if (!clean) {
+                return recipientsData;
+            }
+            return recipientsData.filter(r => 
+                r.login.toLowerCase().includes(clean) || 
+                r.name.toLowerCase().includes(clean)
+            );
+        }
+
+        function renderDropdown(items) {
+            if (!dropdown) return;
+            if (!items || items.length === 0) {
+                dropdown.innerHTML = '<div class="p-3 text-xs text-zinc-400 text-center">Žádný uživatel nenalezen</div>';
+                dropdown.classList.remove('hidden');
+                return;
+            }
+
+            dropdown.innerHTML = '';
+            items.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2.5 px-3 py-2 hover:bg-zinc-100 cursor-pointer transition select-none dropdown-item' + (idx === selectedIndex ? ' bg-zinc-100' : '');
+                row.dataset.login = item.login;
+
+                const initial = item.name ? item.name.charAt(0).toUpperCase() : item.login.charAt(0).toUpperCase();
+
+                row.innerHTML = `
+                    <div class="w-7 h-7 rounded-full bg-red-100 text-red-700 font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                        ${escapeHtml(initial)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-semibold text-zinc-900 truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-[11px] text-zinc-500 truncate">@${escapeHtml(item.login)}</div>
+                    </div>
+                `;
+
+                row.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    selectRecipient(item.login);
+                });
+
+                dropdown.appendChild(row);
+            });
+            dropdown.classList.remove('hidden');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(str).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function selectRecipient(login) {
+            targetInput.value = login;
+            closeDropdown();
+            validateSingle('target_login');
+            updateRecipientHint(login);
+            document.getElementById('subject')?.focus();
+        }
+
+        function openDropdown() {
+            const items = filterRecipients(targetInput.value);
+            selectedIndex = -1;
+            renderDropdown(items);
+        }
+
+        function closeDropdown() {
+            if (dropdown) {
+                dropdown.classList.add('hidden');
+                selectedIndex = -1;
+            }
+        }
+
+        if (targetInput && dropdown) {
+            targetInput.addEventListener('focus', () => {
+                openDropdown();
+            });
+
+            targetInput.addEventListener('input', () => {
+                openDropdown();
+            });
+
+            targetInput.addEventListener('keydown', (e) => {
+                if (dropdown.classList.contains('hidden')) {
+                    if (e.key === 'ArrowDown') {
+                        openDropdown();
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
+                const items = dropdown.querySelectorAll('.dropdown-item');
+                if (items.length === 0) return;
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    selectedIndex = (selectedIndex + 1) % items.length;
+                    highlightItem(items);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                    highlightItem(items);
+                } else if (e.key === 'Enter') {
+                    if (selectedIndex >= 0 && selectedIndex < items.length) {
+                        e.preventDefault();
+                        selectRecipient(items[selectedIndex].dataset.login);
+                    }
+                } else if (e.key === 'Escape') {
+                    closeDropdown();
+                }
+            });
+
+            function highlightItem(items) {
+                items.forEach((it, idx) => {
+                    if (idx === selectedIndex) {
+                        it.classList.add('bg-zinc-100');
+                        it.scrollIntoView({ block: 'nearest' });
+                    } else {
+                        it.classList.remove('bg-zinc-100');
+                    }
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!targetInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    closeDropdown();
+                }
+            });
         }
 
         const fields = {
