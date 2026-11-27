@@ -199,8 +199,8 @@
             </div>
         </div>
 
-                <div class="relative bg-zinc-950 flex-1 flex items-center justify-center min-h-[260px] max-h-[65vh] overflow-hidden">
-            <img id="modalImage" src="" alt="Detail fotografie" class="max-h-[65vh] w-auto max-w-full object-contain select-none">
+                <div class="relative bg-zinc-950 flex-1 flex items-center justify-center min-h-[220px] max-h-[50vh] sm:max-h-[55vh] overflow-hidden">
+            <img id="modalImage" src="" alt="Detail fotografie" class="max-h-[50vh] sm:max-h-[55vh] w-auto max-w-full object-contain select-none">
             
                         <button id="modalPrevBtn" type="button" onclick="navigateModal(-1)" 
                     class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
@@ -217,6 +217,46 @@
 
                 <div id="modalDescContainer" class="p-4 bg-zinc-50 border-t border-zinc-200">
             <p id="modalDescription" class="text-sm text-zinc-700 whitespace-pre-wrap"></p>
+        </div>
+
+                <div id="modalCommentsSection" class="p-4 sm:p-5 bg-white border-t border-zinc-200 overflow-y-auto max-h-[32vh]">
+            <h4 class="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-3 flex items-center justify-between">
+                <span class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    </svg>
+                    Komentáře (<span id="modalCommentsCount">0</span>)
+                </span>
+            </h4>
+
+                        <div id="modalCommentsList" class="space-y-2.5 mb-4">
+                            </div>
+
+                        <?php if (!empty($user)): ?>
+                <form id="modalCommentForm" onsubmit="submitModalComment(event)" class="mt-3">
+                    <input type="hidden" id="modalCommentImageId" name="image_id" value="">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
+                    <div class="flex gap-2">
+                        <input type="text" 
+                               id="modalCommentInput" 
+                               name="body" 
+                               required 
+                               maxlength="5000"
+                               placeholder="Napište komentář..." 
+                               class="flex-1 px-3.5 py-2 border border-zinc-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                        <button type="submit" 
+                                id="modalCommentSubmitBtn"
+                                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-sm transition shrink-0 cursor-pointer">
+                            Odeslat
+                        </button>
+                    </div>
+                    <div id="modalCommentError" class="text-red-600 text-xs mt-1 hidden"></div>
+                </form>
+            <?php else: ?>
+                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-500 text-center">
+                    Pro přidání komentáře se musíte <a href="/login" class="font-semibold text-red-600 hover:underline">přihlásit</a>.
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
@@ -341,6 +381,165 @@
 
         prevBtn.style.display = currentModalImgIdx > 0 ? 'flex' : 'none';
         nextBtn.style.display = currentModalImgIdx < total - 1 ? 'flex' : 'none';
+
+        // Aktualizace ID fotografie a načtení komentářů pro aktivní slide
+        const commentImgInput = document.getElementById('modalCommentImageId');
+        if (commentImgInput) {
+            commentImgInput.value = imgData.id;
+        }
+        loadModalComments(imgData.id);
+    }
+
+    // Načítání a správa komentářů v modálním okně
+    let currentLoadingImageId = null;
+
+    async function loadModalComments(imageId) {
+        currentLoadingImageId = imageId;
+        const listEl = document.getElementById('modalCommentsList');
+        const countEl = document.getElementById('modalCommentsCount');
+        const errorEl = document.getElementById('modalCommentError');
+        if (errorEl) {
+            errorEl.classList.add('hidden');
+            errorEl.textContent = '';
+        }
+
+        if (!listEl) return;
+        listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Načítání komentářů...</div>';
+
+        try {
+            const resp = await fetch('/gallery/comments?image_id=' + encodeURIComponent(imageId), {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await resp.json();
+            if (currentLoadingImageId !== imageId) return;
+
+            if (data.success && Array.isArray(data.comments)) {
+                if (countEl) countEl.textContent = data.comments.length;
+                if (data.comments.length === 0) {
+                    listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Zatím žádné komentáře. Buďte první!</div>';
+                } else {
+                    listEl.innerHTML = '';
+                    data.comments.forEach(c => {
+                        listEl.appendChild(createCommentElement(c));
+                    });
+                }
+            } else {
+                listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Nepodařilo se načíst komentáře.</div>';
+            }
+        } catch (e) {
+            if (currentLoadingImageId === imageId) {
+                listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Chyba při načítání komentářů.</div>';
+            }
+        }
+    }
+
+    function createCommentElement(c) {
+        const div = document.createElement('div');
+        div.className = 'flex items-start gap-2.5 p-2 rounded-xl bg-zinc-50 border border-zinc-100 text-xs';
+
+        const authorName = c.author_name || c.name || ('@' + (c.author_login || c.login || ''));
+        const authorLogin = c.author_login || c.login || '';
+        const initial = authorLogin ? authorLogin.charAt(0).toUpperCase() : 'U';
+        const dateStr = c.created_at_formatted || (c.created_at ? new Date(c.created_at).toLocaleString('cs-CZ') : '');
+
+        let avatarHtml = '';
+        if (c.author_avatar || c.avatar_path) {
+            const avatarUrl = '/uploads/' + (c.author_avatar || c.avatar_path);
+            avatarHtml = `<img src="${escapeHtml(avatarUrl)}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0">`;
+        } else {
+            avatarHtml = `<div class="w-6 h-6 rounded-full bg-zinc-200 text-zinc-700 font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">${escapeHtml(initial)}</div>`;
+        }
+
+        div.innerHTML = `
+            ${avatarHtml}
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1 mb-0.5">
+                    <span class="font-bold text-zinc-800 truncate">${escapeHtml(authorName)}</span>
+                    <time class="text-[10px] text-zinc-400 shrink-0">${escapeHtml(dateStr)}</time>
+                </div>
+                <div class="text-zinc-700 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(c.body)}</div>
+            </div>
+        `;
+        return div;
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return String(str).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    async function submitModalComment(event) {
+        event.preventDefault();
+        const form = event.target;
+        const input = document.getElementById('modalCommentInput');
+        const submitBtn = document.getElementById('modalCommentSubmitBtn');
+        const errorEl = document.getElementById('modalCommentError');
+        const listEl = document.getElementById('modalCommentsList');
+        const countEl = document.getElementById('modalCommentsCount');
+
+        const body = input.value.trim();
+        const imageId = document.getElementById('modalCommentImageId').value;
+        const csrfToken = form.querySelector('input[name="csrf_token"]')?.value 
+            || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
+            || '';
+
+        if (!body || !imageId) return;
+
+        if (errorEl) {
+            errorEl.classList.add('hidden');
+            errorEl.textContent = '';
+        }
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+        try {
+            const formData = new FormData();
+            formData.append('image_id', imageId);
+            formData.append('body', body);
+            formData.append('csrf_token', csrfToken);
+
+            const resp = await fetch('/gallery/comment', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: formData
+            });
+
+            const data = await resp.json();
+
+            if (data.success && data.comment) {
+                input.value = '';
+                // Odstranění zástupného textu, pokud byl seznam prázdný
+                if (listEl.children.length === 1 && listEl.children[0].textContent.includes('Zatím žádné komentáře')) {
+                    listEl.innerHTML = '';
+                }
+                listEl.appendChild(createCommentElement(data.comment));
+                if (countEl) {
+                    const currentCount = parseInt(countEl.textContent, 10) || 0;
+                    countEl.textContent = currentCount + 1;
+                }
+            } else {
+                if (errorEl) {
+                    errorEl.textContent = data.error || 'Nepodařilo se přidat komentář.';
+                    errorEl.classList.remove('hidden');
+                }
+            }
+        } catch (e) {
+            if (errorEl) {
+                errorEl.textContent = 'Chyba sítě při odesílání komentáře.';
+                errorEl.classList.remove('hidden');
+            }
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
     }
 
     // Klávesové ovládání modálního okna
