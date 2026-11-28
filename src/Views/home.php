@@ -143,9 +143,21 @@
                                                         <?php 
                             $isOwner = $user !== null && $image->user_id === $user['id'];
                             $isAdmin = $user !== null && ($user['role'] ?? '') === 'admin';
-                            if ($isOwner || $isAdmin): 
+                            $postId = (int) ($image->post_id ?? $image->image_id);
                             ?>
-                                <div class="pt-2 border-t border-zinc-100 flex justify-end">
+                            <div class="pt-2 border-t border-zinc-100 flex items-center justify-between">
+                                <button type="button" 
+                                        onclick="event.stopPropagation(); toggleLike(<?= $postId ?>, this);" 
+                                        data-post-id="<?= $postId ?>"
+                                        class="like-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer <?= !empty($image->is_liked) ? 'text-red-600 bg-red-50 hover:bg-red-100 fill-red-600' : 'text-zinc-600 hover:text-red-600 bg-zinc-50 hover:bg-red-50' ?>"
+                                        title="<?= !empty($image->is_liked) ? 'Už se mi nelíbí' : 'To se mi líbí' ?>">
+                                    <svg class="like-icon w-4 h-4 <?= !empty($image->is_liked) ? 'fill-red-600 stroke-red-600' : 'fill-none stroke-current' ?> transition-transform active:scale-125" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                    </svg>
+                                    <span class="like-count"><?= (int) ($image->likes_count ?? 0) ?></span>
+                                </button>
+
+                                <?php if ($isOwner || $isAdmin): ?>
                                     <form action="/gallery/delete" method="POST" onsubmit="return confirm('Opravdu chcete smazat tento příspěvek?');">
                                         <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                                         <input type="hidden" name="image_id" value="<?= $image->image_id ?>">
@@ -160,8 +172,8 @@
                                             Smazat
                                         </button>
                                     </form>
-                                </div>
-                            <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
                         </div>
 
                     </article>
@@ -189,6 +201,14 @@
                 </div>
             </div>
             <div class="flex items-center gap-3">
+                <button id="modalLikeBtn" type="button" onclick="toggleModalLike()" 
+                        class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+                        title="To se mi líbí">
+                    <svg id="modalLikeIcon" class="w-4 h-4 fill-none stroke-current transition-transform active:scale-125" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    <span id="modalLikeCount">0</span>
+                </button>
                 <span id="modalCounter" class="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full hidden">1 / 1</span>
                 <button type="button" 
                         onclick="closeGalleryModal()" 
@@ -234,6 +254,7 @@
 
                         <?php if (!empty($user)): ?>
                 <form id="modalCommentForm" onsubmit="submitModalComment(event)" class="mt-3">
+                    <input type="hidden" id="modalCommentPostId" name="post_id" value="">
                     <input type="hidden" id="modalCommentImageId" name="image_id" value="">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
                     <div class="flex gap-2">
@@ -265,9 +286,12 @@
     const galleryItems = <?= json_encode(array_map(function($img) {
         return [
             'id' => $img->post_id ?? $img->image_id,
+            'post_id' => $img->post_id ?? $img->image_id,
             'author_login' => $img->author_login ?? 'anonym',
             'created_at' => $img->created_at->format('d.m.Y H:i'),
             'description' => $img->description ?? '',
+            'likes_count' => (int) ($img->likes_count ?? 0),
+            'is_liked' => !empty($img->is_liked),
             'images' => array_map(fn($i) => ['id' => $i['image_id'], 'url' => '/uploads/' . $i['file_path']], $img->images)
         ];
     }, $images ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
@@ -321,7 +345,35 @@
         if (!galleryItems[itemIdx]) return;
         currentModalItemIdx = itemIdx;
         currentModalImgIdx = imgIdx;
-        updateModalView();
+
+        const item = galleryItems[itemIdx];
+        document.getElementById('modalAuthorLogin').textContent = '@' + item.author_login;
+        document.getElementById('modalAuthorAvatar').textContent = item.author_login.charAt(0).toUpperCase();
+        document.getElementById('modalCreatedAt').textContent = item.created_at;
+
+        const descEl = document.getElementById('modalDescription');
+        const descContainer = document.getElementById('modalDescContainer');
+        if (item.description && item.description.trim() !== '') {
+            descEl.textContent = item.description;
+            descContainer.style.display = 'block';
+        } else {
+            descEl.textContent = '';
+            descContainer.style.display = 'none';
+        }
+
+        renderModalLikeBtn(item.is_liked, item.likes_count);
+        updateModalSlide();
+        const postId = item.post_id || item.id;
+        const commentPostInput = document.getElementById('modalCommentPostId');
+        if (commentPostInput) {
+            commentPostInput.value = postId;
+        }
+        const commentImgInput = document.getElementById('modalCommentImageId');
+        if (commentImgInput && item.images[currentModalImgIdx]) {
+            commentImgInput.value = item.images[currentModalImgIdx].id;
+        }
+        loadModalComments(postId);
+
         document.getElementById('galleryDetailModal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     }
@@ -338,30 +390,17 @@
         const nextIdx = currentModalImgIdx + direction;
         if (nextIdx >= 0 && nextIdx < item.images.length) {
             currentModalImgIdx = nextIdx;
-            updateModalView();
+            updateModalSlide(); // Pouze aktualizuje slide - NEZNOVUNAČÍTÁ ani nemaže komentáře!
         }
     }
 
-    function updateModalView() {
+    function updateModalSlide() {
         const item = galleryItems[currentModalItemIdx];
         if (!item) return;
         const total = item.images.length;
         const imgData = item.images[currentModalImgIdx];
 
         document.getElementById('modalImage').src = imgData.url;
-        document.getElementById('modalAuthorLogin').textContent = '@' + item.author_login;
-        document.getElementById('modalAuthorAvatar').textContent = item.author_login.charAt(0).toUpperCase();
-        document.getElementById('modalCreatedAt').textContent = item.created_at;
-
-        const descEl = document.getElementById('modalDescription');
-        const descContainer = document.getElementById('modalDescContainer');
-        if (item.description && item.description.trim() !== '') {
-            descEl.textContent = item.description;
-            descContainer.style.display = 'block';
-        } else {
-            descEl.textContent = '';
-            descContainer.style.display = 'none';
-        }
 
         const counterEl = document.getElementById('modalCounter');
         if (total > 1) {
@@ -371,30 +410,122 @@
             counterEl.classList.add('hidden');
         }
 
-        // Podmíněné zobrazení navigačních šipek:
-        // - První fotografie (index 0): levá šipka se nezobrazí (display: none)
-        // - Poslední fotografie (index total - 1): pravá šipka se nezobrazí (display: none)
-        // - Mezilehlé fotografie: obě šipky se zobrazí (display: flex)
-        // - Jediná fotografie (total === 1): žádná šipka se nezobrazí (obě display: none)
         const prevBtn = document.getElementById('modalPrevBtn');
         const nextBtn = document.getElementById('modalNextBtn');
 
         prevBtn.style.display = currentModalImgIdx > 0 ? 'flex' : 'none';
         nextBtn.style.display = currentModalImgIdx < total - 1 ? 'flex' : 'none';
 
-        // Aktualizace ID fotografie a načtení komentářů pro aktivní slide
         const commentImgInput = document.getElementById('modalCommentImageId');
         if (commentImgInput) {
             commentImgInput.value = imgData.id;
         }
-        loadModalComments(imgData.id);
+    }
+
+    function updateModalView() {
+        updateModalSlide();
+    }
+
+    // Správa lajků (to se mi líbí) u příspěvků
+    function renderModalLikeBtn(isLiked, count) {
+        const btn = document.getElementById('modalLikeBtn');
+        const icon = document.getElementById('modalLikeIcon');
+        const countEl = document.getElementById('modalLikeCount');
+        if (!btn || !icon || !countEl) return;
+
+        countEl.textContent = count;
+        if (isLiked) {
+            btn.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer text-red-600 bg-red-50 hover:bg-red-100 fill-red-600';
+            icon.setAttribute('class', 'w-4 h-4 fill-red-600 stroke-red-600 transition-transform active:scale-125');
+            btn.title = 'Už se mi nelíbí';
+        } else {
+            btn.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer text-zinc-600 hover:text-red-600 bg-zinc-100 hover:bg-red-50';
+            icon.setAttribute('class', 'w-4 h-4 fill-none stroke-current transition-transform active:scale-125');
+            btn.title = 'To se mi líbí';
+        }
+    }
+
+    function updatePostLikeState(postId, isLiked, count) {
+        const numericPostId = parseInt(postId, 10);
+        // Aktualizace položek v poli galleryItems
+        galleryItems.forEach(item => {
+            if (parseInt(item.post_id || item.id, 10) === numericPostId) {
+                item.is_liked = isLiked;
+                item.likes_count = count;
+            }
+        });
+
+        // Aktualizace tlačítek na kartách feedu
+        document.querySelectorAll(`button.like-btn[data-post-id="${numericPostId}"]`).forEach(btn => {
+            const countEl = btn.querySelector('.like-count');
+            if (countEl) countEl.textContent = count;
+            const icon = btn.querySelector('svg');
+            if (isLiked) {
+                btn.className = 'like-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer text-red-600 bg-red-50 hover:bg-red-100 fill-red-600';
+                if (icon) icon.setAttribute('class', 'like-icon w-4 h-4 fill-red-600 stroke-red-600 transition-transform active:scale-125');
+                btn.title = 'Už se mi nelíbí';
+            } else {
+                btn.className = 'like-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer text-zinc-600 hover:text-red-600 bg-zinc-50 hover:bg-red-50';
+                if (icon) icon.setAttribute('class', 'like-icon w-4 h-4 fill-none stroke-current transition-transform active:scale-125');
+                btn.title = 'To se mi líbí';
+            }
+        });
+
+        // Aktualizace v modálním okně, pokud je otevřené a zobrazuje daný příspěvek
+        const currentItem = galleryItems[currentModalItemIdx];
+        if (currentItem && parseInt(currentItem.post_id || currentItem.id, 10) === numericPostId) {
+            renderModalLikeBtn(isLiked, count);
+        }
+    }
+
+    async function toggleLike(postId, btnEl) {
+        if (!postId) return;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
+            || document.querySelector('input[name="csrf_token"]')?.value 
+            || '';
+
+        try {
+            const formData = new FormData();
+            formData.append('post_id', postId);
+            formData.append('csrf_token', csrfToken);
+
+            const resp = await fetch('/gallery/like', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: formData
+            });
+
+            if (resp.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
+
+            const data = await resp.json();
+            if (data.success) {
+                updatePostLikeState(postId, data.liked, data.count);
+            }
+        } catch (e) {
+            console.error('Chyba při odesílání lajku:', e);
+        }
+    }
+
+    function toggleModalLike() {
+        const item = galleryItems[currentModalItemIdx];
+        if (!item) return;
+        const postId = item.post_id || item.id;
+        const modalBtn = document.getElementById('modalLikeBtn');
+        toggleLike(postId, modalBtn);
     }
 
     // Načítání a správa komentářů v modálním okně
-    let currentLoadingImageId = null;
+    let currentLoadingPostId = null;
 
-    async function loadModalComments(imageId) {
-        currentLoadingImageId = imageId;
+    async function loadModalComments(postId) {
+        currentLoadingPostId = postId;
         const listEl = document.getElementById('modalCommentsList');
         const countEl = document.getElementById('modalCommentsCount');
         const errorEl = document.getElementById('modalCommentError');
@@ -407,14 +538,14 @@
         listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Načítání komentářů...</div>';
 
         try {
-            const resp = await fetch('/gallery/comments?image_id=' + encodeURIComponent(imageId), {
+            const resp = await fetch('/gallery/comments?post_id=' + encodeURIComponent(postId), {
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             });
             const data = await resp.json();
-            if (currentLoadingImageId !== imageId) return;
+            if (currentLoadingPostId !== postId) return;
 
             if (data.success && Array.isArray(data.comments)) {
                 if (countEl) countEl.textContent = data.comments.length;
@@ -430,7 +561,7 @@
                 listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Nepodařilo se načíst komentáře.</div>';
             }
         } catch (e) {
-            if (currentLoadingImageId === imageId) {
+            if (currentLoadingPostId === postId) {
                 listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Chyba při načítání komentářů.</div>';
             }
         }
@@ -482,12 +613,13 @@
         const countEl = document.getElementById('modalCommentsCount');
 
         const body = input.value.trim();
-        const imageId = document.getElementById('modalCommentImageId').value;
+        const postId = document.getElementById('modalCommentPostId')?.value 
+            || document.getElementById('modalCommentImageId')?.value;
         const csrfToken = form.querySelector('input[name="csrf_token"]')?.value 
             || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
             || '';
 
-        if (!body || !imageId) return;
+        if (!body || !postId) return;
 
         if (errorEl) {
             errorEl.classList.add('hidden');
@@ -498,7 +630,7 @@
 
         try {
             const formData = new FormData();
-            formData.append('image_id', imageId);
+            formData.append('post_id', postId);
             formData.append('body', body);
             formData.append('csrf_token', csrfToken);
 
