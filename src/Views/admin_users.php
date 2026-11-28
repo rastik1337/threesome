@@ -13,7 +13,7 @@ use App\Models\Gender;
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200">
                     Administrace
                 </span>
-                <span class="text-xs text-zinc-400 font-medium">RBAC správa</span>
+                <span class="text-xs text-zinc-400 font-medium">Správa účtů</span>
             </div>
             <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">Správa uživatelů</h1>
             <p class="text-xs text-zinc-500 mt-0.5">Přehled všech registrovaných uživatelů, jejich rolí a oprávnění.</p>

@@ -17,7 +17,7 @@ use App\Models\Gender;
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200">
                     Administrace
                 </span>
-                <span class="text-xs text-zinc-400 font-medium">Správa rolí a účtů</span>
+                <span class="text-xs text-zinc-400 font-medium">Správa účtů</span>
             </div>
             <h1 class="text-2xl font-bold text-zinc-900 tracking-tight">Úprava uživatele</h1>
             <p class="text-sm text-zinc-500 mt-0.5">
@@ -119,7 +119,7 @@ use App\Models\Gender;
             </div>
 
             <div>
-                <label for="role" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">Uživatelská role (RBAC):</label>
+                <label for="role" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">Uživatelská role:</label>
                 <?php $currentRole = $old['role'] ?? ($targetUser->role->value ?? 'user'); ?>
                 <select id="role" name="role" required
                     class="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">

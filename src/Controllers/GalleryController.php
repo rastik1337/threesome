@@ -36,7 +36,7 @@ class GalleryController extends Controller
 
         $rawFiles = $_FILES['photos'] ?? $_FILES['photo'] ?? $_FILES['image'] ?? null;
         if (!$rawFiles) {
-            $this->setNotification('error', 'Vyberte fotografii k nahrání.');
+            $this->setNotification('error', 'Vyberte fotky pro příspěvek.');
             $this->redirect('/');
         }
         $filesToProcess = [];
@@ -61,13 +61,13 @@ class GalleryController extends Controller
         }
 
         if (empty($filesToProcess)) {
-            $this->setNotification('error', 'Vyberte alespoň jednu fotografii k nahrání.');
+            $this->setNotification('error', 'Vyberte alespoň jednu fotku pro příspěvek.');
             $this->redirect('/');
         }
 
         foreach ($filesToProcess as $file) {
             if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['error'] === UPLOAD_ERR_FORM_SIZE) {
-                $this->setNotification('error', 'Některá z fotografií je příliš velká (překročila limit velikosti).');
+                $this->setNotification('error', 'Některá z vybraných fotek je příliš velká.');
                 $this->redirect('/');
             }
             if ($file['error'] !== UPLOAD_ERR_OK) {
@@ -90,7 +90,7 @@ class GalleryController extends Controller
                 filePaths: $savedPaths,
                 description: $description !== '' ? $description : null
             );
-            $this->setNotification('success', count($savedPaths) > 1 ? 'Fotografie byly úspěšně nahrány.' : 'Fotografie byla úspěšně nahrána.');
+            $this->setNotification('success', 'Příspěvek byl úspěšně zveřejněn.');
         } catch (Exception $e) {
             foreach ($savedPaths as $path) {
                 ImageService::deleteFile($path);
@@ -143,13 +143,13 @@ class GalleryController extends Controller
         }
         $image = ImageRepo::getById($imageId);
         if (!$image) {
-            $this->setNotification('error', 'Fotografie nebyla nalezena.');
+            $this->setNotification('error', 'Příspěvek nebyl nalezen.');
             $this->redirect('/');
         }
 
         $isOwner = $image->user_id === $currentUserId;
         if (!$isOwner && !$isAdmin) {
-            $this->setNotification('error', 'Nemáte oprávnění ke smazání této fotografie.');
+            $this->setNotification('error', 'Nemáte oprávnění ke smazání tohoto příspěvku.');
             $this->redirect('/');
         }
 
@@ -163,7 +163,7 @@ class GalleryController extends Controller
             ImageRepo::delete($imageId);
         }
 
-        $this->setNotification('success', 'Fotografie byla smazána.');
+        $this->setNotification('success', 'Příspěvek byl smazán.');
         $this->redirect('/');
     }
 

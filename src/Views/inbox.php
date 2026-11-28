@@ -100,7 +100,7 @@ foreach ($outgoingMessages as $msg) {
                 <div class="p-5 sm:p-6 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">Poštovní schránka</h1>
-                <p class="text-xs text-zinc-500 mt-0.5">Interní komunikační systém pro výměnu zpráv mezi uživateli</p>
+                <p class="text-xs text-zinc-500 mt-0.5">Vaše zprávy a konverzace</p>
             </div>
 
             <div>

@@ -10,9 +10,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">Fotogalerie</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">Galerie</h1>
             <p class="text-sm text-zinc-500 mt-0.5">
-                Prohlížejte a sdílejte vizuální nápady a fotografie s komunitou.
+                Prohlížejte a sdílejte inspiraci a příspěvky s ostatními.
             </p>
         </div>
 
@@ -28,21 +28,21 @@
         <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-zinc-200">
             <h2 class="text-base font-bold text-zinc-900 mb-4 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold">+</span>
-                Nahrát novou fotografii
+                Nový příspěvek
             </h2>
 
             <form action="/gallery/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
                 <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="photos" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">Fotografie (jedna či více):</label>
+                        <label for="photos" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">Vyberte fotky:</label>
                         <input type="file" id="photos" name="photos[]" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff" required 
                                class="block w-full text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-800 hover:file:bg-zinc-200 cursor-pointer border border-zinc-200 rounded-xl p-1 bg-zinc-50/50">
                     </div>
 
                     <div>
-                        <label for="description" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">Popisek:</label>
-                        <textarea id="description" name="description" rows="2" placeholder="Přidejte krátký popis fotografie..." 
+                        <label for="description" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">Popis příspěvku:</label>
+                        <textarea id="description" name="description" rows="2" placeholder="Napište něco k tomuto příspěvku..." 
                                   class="w-full px-3 py-2 border border-zinc-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors"></textarea>
                     </div>
                 </div>
@@ -50,7 +50,7 @@
                 <div class="flex justify-end pt-1">
                     <button type="submit" 
                             class="w-full sm:w-auto px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-full shadow-sm transition cursor-pointer">
-                        Nahrát fotografii
+                        Zveřejnit příspěvek
                     </button>
                 </div>
             </form>
@@ -66,8 +66,8 @@
         <?php if (empty($images)): ?>
             <div class="text-center py-16 bg-white rounded-2xl border border-dashed border-zinc-300">
                 <div class="mx-auto w-12 h-12 text-zinc-400 mb-2 flex items-center justify-center text-3xl">🖼️</div>
-                <h3 class="text-sm font-bold text-zinc-700">Zatím nebyly nahrány žádné fotografie</h3>
-                <p class="text-xs text-zinc-500 mt-1">Buďte první a přidejte fotografii z formuláře výše.</p>
+                <h3 class="text-sm font-bold text-zinc-700">Zatím zde nejsou žádné příspěvky</h3>
+                <p class="text-xs text-zinc-500 mt-1">Buďte první a sdílejte svůj příspěvek.</p>
             </div>
         <?php else: ?>
             <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
@@ -81,7 +81,7 @@
                                 
                                 <?php foreach ($image->images as $idx => $subImg): ?>
                                     <img src="/uploads/<?= htmlspecialchars($subImg['file_path']) ?>" 
-                                         alt="<?= htmlspecialchars($image->description ?? 'Fotografie') ?>" 
+                                         alt="<?= htmlspecialchars($image->description ?? 'Příspěvek') ?>" 
                                          class="carousel-slide w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02] <?= $idx === 0 ? 'block' : 'hidden' ?>"
                                          data-slide-index="<?= $idx ?>">
                                 <?php endforeach; ?>
@@ -94,13 +94,13 @@
                                                                 <button type="button" 
                                         onclick="event.stopPropagation(); prevCardSlide(this);" 
                                         class="carousel-prev-btn absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-zinc-800 shadow-md flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-150 cursor-pointer z-10 text-sm font-bold"
-                                        title="Předchozí fotografie">
+                                        title="Předchozí fotka">
                                     &#10094;
                                 </button>
                                 <button type="button" 
                                         onclick="event.stopPropagation(); nextCardSlide(this);" 
                                         class="carousel-next-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-zinc-800 shadow-md flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-150 cursor-pointer z-10 text-sm font-bold"
-                                        title="Další fotografie">
+                                        title="Další fotka">
                                     &#10095;
                                 </button>
 
@@ -114,7 +114,7 @@
                                                         <div class="relative overflow-hidden bg-zinc-100 cursor-pointer" 
                                  onclick="openGalleryModal(<?= $cIndex ?>, 0)">
                                 <img src="/uploads/<?= htmlspecialchars($image->file_path) ?>" 
-                                     alt="<?= htmlspecialchars($image->description ?? 'Fotografie') ?>" 
+                                     alt="<?= htmlspecialchars($image->description ?? 'Příspěvek') ?>" 
                                      class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-200">
                             </div>
                         <?php endif; ?>
@@ -220,17 +220,17 @@
         </div>
 
                 <div class="relative bg-zinc-950 flex-1 flex items-center justify-center min-h-[220px] max-h-[50vh] sm:max-h-[55vh] overflow-hidden">
-            <img id="modalImage" src="" alt="Detail fotografie" class="max-h-[50vh] sm:max-h-[55vh] w-auto max-w-full object-contain select-none">
+            <img id="modalImage" src="" alt="Detail příspěvku" class="max-h-[50vh] sm:max-h-[55vh] w-auto max-w-full object-contain select-none">
             
                         <button id="modalPrevBtn" type="button" onclick="navigateModal(-1)" 
                     class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
-                    title="Předchozí fotografie (Šipka vlevo)">
+                    title="Předchozí fotka (Šipka vlevo)">
                 &#10094;
             </button>
             
                         <button id="modalNextBtn" type="button" onclick="navigateModal(1)" 
                     class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
-                    title="Další fotografie (Šipka vpravo)">
+                    title="Další fotka (Šipka vpravo)">
                 &#10095;
             </button>
         </div>
