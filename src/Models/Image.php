@@ -20,6 +20,8 @@ class Image
     public readonly ?string $author_login;
     public readonly ?string $author_avatar;
     public array $images;
+    public int $likes_count = 0;
+    public bool $is_liked = false;
 
     /**
      * Konstruktor entity Image.
@@ -33,6 +35,8 @@ class Image
      * @param string|null $author_avatar Cesta k avataru autora
      * @param int|null $post_id ID příspěvku
      * @param array<int, array{image_id: int, file_path: string}> $images Všechny fotografie v příspěvku
+     * @param int $likes_count Počet lajků příspěvku
+     * @param bool $is_liked Zda aktuální uživatel lajkoval příspěvek
      */
     public function __construct(
         int $image_id,
@@ -43,7 +47,9 @@ class Image
         ?string $author_login = null,
         ?string $author_avatar = null,
         ?int $post_id = null,
-        array $images = []
+        array $images = [],
+        int $likes_count = 0,
+        bool $is_liked = false
     ) {
         $this->image_id = $image_id;
         $this->post_id = $post_id;
@@ -54,5 +60,7 @@ class Image
         $this->author_login = $author_login;
         $this->author_avatar = $author_avatar;
         $this->images = !empty($images) ? $images : [['image_id' => $image_id, 'file_path' => $file_path]];
+        $this->likes_count = $likes_count;
+        $this->is_liked = $is_liked;
     }
 }

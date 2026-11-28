@@ -13,7 +13,8 @@ use JsonSerializable;
 class Comment implements JsonSerializable
 {
     public readonly int $comment_id;
-    public readonly int $image_id;
+    public readonly ?int $post_id;
+    public readonly ?int $image_id;
     public readonly int $user_id;
     public string $body;
     public readonly DateTime $created_at;
@@ -25,23 +26,25 @@ class Comment implements JsonSerializable
      * Konstruktor entity Comment.
      *
      * @param int $comment_id Jedinečné ID komentáře
-     * @param int $image_id ID fotografie
+     * @param int|null $image_id ID fotografie
      * @param int $user_id ID autora komentáře
      * @param string $body Text komentáře
      * @param DateTime $created_at Čas vytvoření
      * @param string|null $author_login Uživatelské jméno autora
      * @param string|null $author_name Celé jméno autora
      * @param string|null $author_avatar Cesta k avataru autora
+     * @param int|null $post_id ID příspěvku
      */
     public function __construct(
         int $comment_id,
-        int $image_id,
+        ?int $image_id,
         int $user_id,
         string $body,
         DateTime $created_at,
         ?string $author_login = null,
         ?string $author_name = null,
-        ?string $author_avatar = null
+        ?string $author_avatar = null,
+        ?int $post_id = null
     ) {
         $this->comment_id = $comment_id;
         $this->image_id = $image_id;
@@ -51,6 +54,7 @@ class Comment implements JsonSerializable
         $this->author_login = $author_login;
         $this->author_name = $author_name;
         $this->author_avatar = $author_avatar;
+        $this->post_id = $post_id;
     }
 
     /**
@@ -62,6 +66,7 @@ class Comment implements JsonSerializable
     {
         return [
             'comment_id' => $this->comment_id,
+            'post_id' => $this->post_id,
             'image_id' => $this->image_id,
             'user_id' => $this->user_id,
             'body' => $this->body,

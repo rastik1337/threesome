@@ -17,7 +17,8 @@ use DateTime;
 class ImageRepo
 {
     /**
-     * Zajistí přítomnost potřebných tabulek a sloupců v databázi pro příspěvky s více fotografiemi.
+     * Zajistí přítomnost potřebných tabulek a sloupců v databázi pro příspěvky s více fotografiemi,
+     * post_id u komentářů a tabulku lajků příspěvků.
      */
     public static function ensureTables(): void
     {
@@ -33,6 +34,14 @@ class ImageRepo
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )");
             Database::getStatement("ALTER TABLE images ADD COLUMN IF NOT EXISTS post_id INT REFERENCES posts(post_id) ON DELETE CASCADE");
+            Database::getStatement("ALTER TABLE comments ADD COLUMN IF NOT EXISTS post_id INT REFERENCES posts(post_id) ON DELETE CASCADE");
+            Database::getStatement("ALTER TABLE comments ALTER COLUMN image_id DROP NOT NULL");
+            Database::getStatement("CREATE TABLE IF NOT EXISTS post_likes (
+                post_id INT NOT NULL REFERENCES posts(post_id) ON DELETE CASCADE,
+                user_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (post_id, user_id)
+            )");
             $ensured = true;
         } catch (\Throwable) {
         }
@@ -95,14 +104,28 @@ class ImageRepo
     }
 
     /**
-     * Načte všechny fotografie/příspěvky v galerii seřazené od nejnovějších včetně údajů o autorovi.
+     * Načte všechny fotografie/příspěvky v galerii seřazené od nejnovějších včetně údajů o autorovi,
+     * počtu lajků a informaci o tom, zda aktuální uživatel příspěvek lajkoval.
      * Více fotografií patřících ke stejnému příspěvku je sdruženo.
      *
+     * @param int|null $currentUserId Volitelné ID přihlášeného uživatele (výchozí: ze session)
      * @return Image[] Pole entit Image
      */
-    public static function getAllWithAuthor(): array
+    public static function getAllWithAuthor(?int $currentUserId = null): array
     {
         self::ensureTables();
+
+        if ($currentUserId === null && isset($_SESSION['user']['id'])) {
+            $currentUserId = (int) $_SESSION['user']['id'];
+        }
+
+        $params = [];
+        if ($currentUserId !== null) {
+            $isLikedSql = "EXISTS(SELECT 1 FROM post_likes pl2 WHERE pl2.post_id = i.post_id AND pl2.user_id = :uid) AS is_liked";
+            $params['uid'] = $currentUserId;
+        } else {
+            $isLikedSql = "FALSE AS is_liked";
+        }
         $rows = Database::getStatement(
             "SELECT 
                 i.image_id,
@@ -112,17 +135,21 @@ class ImageRepo
                 COALESCE(p.description, i.description) AS description,
                 COALESCE(p.created_at, i.created_at) AS created_at,
                 u.login AS author_login,
-                u.avatar_path AS author_avatar
+                u.avatar_path AS author_avatar,
+                COALESCE((SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = i.post_id), 0) AS likes_count,
+                {$isLikedSql}
              FROM images i
              LEFT JOIN posts p ON i.post_id = p.post_id
              JOIN users u ON COALESCE(p.user_id, i.user_id) = u.user_id
-             ORDER BY COALESCE(p.created_at, i.created_at) DESC, i.image_id ASC"
+             ORDER BY COALESCE(p.created_at, i.created_at) DESC, i.image_id ASC",
+            $params
         )->fetchAll();
 
         $grouped = [];
         foreach ($rows as $row) {
             $groupKey = $row['post_id'] !== null ? 'post_' . $row['post_id'] : 'img_' . $row['image_id'];
             if (!isset($grouped[$groupKey])) {
+                $isLiked = in_array($row['is_liked'], [true, 1, '1', 't', 'true'], true);
                 $grouped[$groupKey] = [
                     'image_id' => (int) $row['image_id'],
                     'post_id' => $row['post_id'] !== null ? (int) $row['post_id'] : null,
@@ -132,6 +159,8 @@ class ImageRepo
                     'created_at' => new DateTime($row['created_at']),
                     'author_login' => $row['author_login'] ?? null,
                     'author_avatar' => $row['author_avatar'] ?? null,
+                    'likes_count' => (int) ($row['likes_count'] ?? 0),
+                    'is_liked' => $isLiked,
                     'images' => [],
                 ];
             }
@@ -152,7 +181,9 @@ class ImageRepo
                 author_login: $item['author_login'],
                 author_avatar: $item['author_avatar'],
                 post_id: $item['post_id'],
-                images: $item['images']
+                images: $item['images'],
+                likes_count: $item['likes_count'],
+                is_liked: $item['is_liked']
             );
         }
 
