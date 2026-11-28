@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\CommentRepo;
 use App\Models\ImageRepo;
+use App\Models\LikeRepo;
 use App\Services\ImageService;
 use Exception;
 
@@ -167,21 +168,28 @@ class GalleryController extends Controller
     }
 
     /**
-     * Asynchronní AJAX endpoint pro načtení komentářů k dané fotografii.
-     * GET /gallery/comments?image_id={id}
+     * Asynchronní AJAX endpoint pro načtení komentářů k danému příspěvku (nebo fotografii).
+     * GET /gallery/comments?post_id={id} nebo GET /gallery/comments?image_id={id}
      */
     public function getComments(): void
     {
+        $postId = intval($_GET['post_id'] ?? 0);
         $imageId = intval($_GET['image_id'] ?? 0);
-        if ($imageId <= 0) {
+
+        if ($postId <= 0 && $imageId > 0) {
+            $img = ImageRepo::getById($imageId);
+            $postId = $img?->post_id ?? $imageId;
+        }
+
+        if ($postId <= 0) {
             http_response_code(400);
             header('Content-Type: application/json; charset=UTF-8');
-            echo json_encode(['success' => false, 'error' => 'Neplatné ID fotografie.']);
+            echo json_encode(['success' => false, 'error' => 'Neplatné ID příspěvku nebo fotografie.']);
             exit;
         }
 
         try {
-            $comments = CommentRepo::getByImage($imageId);
+            $comments = CommentRepo::getByPost($postId);
             header('Content-Type: application/json; charset=UTF-8');
             echo json_encode([
                 'success' => true,
@@ -196,7 +204,7 @@ class GalleryController extends Controller
     }
 
     /**
-     * Asynchronní AJAX endpoint pro přidání nového komentáře k fotografii.
+     * Asynchronní AJAX endpoint pro přidání nového komentáře k příspěvku (či fotografii).
      * POST /gallery/comment
      * Vyžaduje přihlášení a platný CSRF token.
      */
@@ -209,28 +217,44 @@ class GalleryController extends Controller
             exit;
         }
 
+        $input = null;
+        $rawInput = file_get_contents('php://input');
+        if (!empty($rawInput)) {
+            $input = json_decode($rawInput, true);
+            if (is_array($input) && isset($input['csrf_token']) && empty($_POST['csrf_token'])) {
+                $_POST['csrf_token'] = (string) $input['csrf_token'];
+            }
+        }
+
         $this->requireCsrf();
 
+        $postId = intval($_POST['post_id'] ?? 0);
         $imageId = intval($_POST['image_id'] ?? 0);
         $body = trim((string) ($_POST['body'] ?? ''));
 
         // Podpora pro JSON tělo požadavku
-        if ($imageId <= 0 || $body === '') {
-            $input = json_decode(file_get_contents('php://input'), true);
-            if (is_array($input)) {
-                if ($imageId <= 0 && isset($input['image_id'])) {
-                    $imageId = intval($input['image_id']);
-                }
-                if ($body === '' && isset($input['body'])) {
-                    $body = trim((string) $input['body']);
-                }
+        if (is_array($input)) {
+            if ($postId <= 0 && isset($input['post_id'])) {
+                $postId = intval($input['post_id']);
+            }
+            if ($imageId <= 0 && isset($input['image_id'])) {
+                $imageId = intval($input['image_id']);
+            }
+            if ($body === '' && isset($input['body'])) {
+                $body = trim((string) $input['body']);
             }
         }
 
-        if ($imageId <= 0) {
+        // Pokud byl předán pouze image_id, odvodíme post_id
+        if ($postId <= 0 && $imageId > 0) {
+            $img = ImageRepo::getById($imageId);
+            $postId = $img?->post_id ?? $imageId;
+        }
+
+        if ($postId <= 0) {
             http_response_code(400);
             header('Content-Type: application/json; charset=UTF-8');
-            echo json_encode(['success' => false, 'error' => 'Neplatné ID fotografie.']);
+            echo json_encode(['success' => false, 'error' => 'Neplatné ID příspěvku nebo fotografie.']);
             exit;
         }
 
@@ -251,7 +275,7 @@ class GalleryController extends Controller
         $userId = intval($_SESSION['user']['id']);
 
         try {
-            $commentId = CommentRepo::create($imageId, $userId, $body);
+            $commentId = CommentRepo::create($postId, $userId, $body, $imageId > 0 ? $imageId : null);
             $comment = CommentRepo::getById($commentId);
 
             header('Content-Type: application/json; charset=UTF-8');
@@ -263,6 +287,63 @@ class GalleryController extends Controller
             http_response_code(500);
             header('Content-Type: application/json; charset=UTF-8');
             echo json_encode(['success' => false, 'error' => 'Chyba při ukládání komentáře.']);
+        }
+        exit;
+    }
+
+    /**
+     * Asynchronní AJAX endpoint pro přidání nebo odebrání lajku (to se mi líbí) u příspěvku.
+     * POST /gallery/like
+     * Vyžaduje přihlášení a platný CSRF token.
+     */
+    public function toggleLike(): void
+    {
+        if (!isset($_SESSION['user'])) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Pro označení to se mi líbí se musíte přihlásit.']);
+            exit;
+        }
+
+        $input = null;
+        $rawInput = file_get_contents('php://input');
+        if (!empty($rawInput)) {
+            $input = json_decode($rawInput, true);
+            if (is_array($input) && isset($input['csrf_token']) && empty($_POST['csrf_token'])) {
+                $_POST['csrf_token'] = (string) $input['csrf_token'];
+            }
+        }
+
+        $this->requireCsrf();
+
+        $postId = intval($_POST['post_id'] ?? 0);
+        if ($postId <= 0 && is_array($input) && isset($input['post_id'])) {
+            $postId = intval($input['post_id']);
+        }
+
+        if ($postId <= 0) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Neplatné ID příspěvku.']);
+            exit;
+        }
+
+        $userId = intval($_SESSION['user']['id']);
+
+        try {
+            $liked = LikeRepo::toggleLike($postId, $userId);
+            $count = LikeRepo::getLikesCount($postId);
+
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'success' => true,
+                'liked' => $liked,
+                'count' => $count,
+            ]);
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode(['success' => false, 'error' => 'Chyba při zpracování lajku.']);
         }
         exit;
     }
