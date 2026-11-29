@@ -65,7 +65,10 @@
                         <div class="flex items-center gap-2 shrink-0">
                 <?php if (!empty($user)): ?>
                     <div class="hidden sm:flex items-center gap-2 pr-1">
-                        <span class="text-xs font-semibold text-zinc-500">
+                        <div class="w-6 h-6 rounded-full bg-zinc-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">
+                            <?= htmlspecialchars(mb_substr($user['login'] ?? 'U', 0, 1)) ?>
+                        </div>
+                        <span class="text-xs font-semibold text-zinc-800">
                             @<?= htmlspecialchars($user['login'] ?? '') ?>
                         </span>
                     </div>

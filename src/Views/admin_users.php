@@ -50,20 +50,20 @@ use App\Models\Gender;
                 <?php else: ?>
                     <?php foreach ($users as $u): ?>
                         <tr class="hover:bg-zinc-50/60 transition-colors">
-                            <td class="py-2.5 px-4 font-mono text-xs text-zinc-400">
+                            <td class="py-2.5 px-4 font-mono text-xs text-zinc-500 font-medium">
                                 #<?= htmlspecialchars((string) $u->user_id) ?>
                             </td>
                             <td class="py-2.5 px-4">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
-                                        <?php if (!empty($u->avatar_path)): ?>
+                                    <?php if (!empty($u->avatar_path)): ?>
+                                        <div class="w-7 h-7 rounded-full border border-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
                                             <img src="/uploads/<?= htmlspecialchars($u->avatar_path) ?>" alt="Avatar" class="w-full h-full object-cover">
-                                        <?php else: ?>
-                                            <span class="text-[10px] font-bold text-red-600 uppercase">
-                                                <?= htmlspecialchars(mb_substr($u->login, 0, 1)) ?>
-                                            </span>
-                                        <?php endif; ?>
-                                    </div>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="w-7 h-7 rounded-full bg-zinc-800 text-white font-bold text-[10px] uppercase shrink-0 flex items-center justify-center">
+                                            <?= htmlspecialchars(mb_substr($u->login, 0, 1)) ?>
+                                        </div>
+                                    <?php endif; ?>
                                     <span class="font-semibold text-zinc-900 text-xs sm:text-sm">@<?= htmlspecialchars($u->login) ?></span>
                                 </div>
                             </td>
@@ -90,7 +90,7 @@ use App\Models\Gender;
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-2.5 px-4 text-xs text-zinc-400">
+                            <td class="py-2.5 px-4 text-xs text-zinc-600 font-medium">
                                 <?= htmlspecialchars($u->created_at->format('d.m.Y H:i')) ?>
                             </td>
                             <td class="py-2.5 px-4 text-right">

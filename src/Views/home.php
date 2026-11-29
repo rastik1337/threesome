@@ -122,20 +122,20 @@
                                                 <div class="p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <div class="w-6 h-6 rounded-full bg-zinc-100 text-zinc-700 font-bold text-[10px] flex items-center justify-center shrink-0 uppercase border border-zinc-200">
+                                    <div class="w-6 h-6 rounded-full bg-zinc-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">
                                         <?= htmlspecialchars(mb_substr($image->author_login ?? 'U', 0, 1)) ?>
                                     </div>
-                                    <span class="text-xs font-semibold text-zinc-800 truncate">
+                                    <span class="text-xs font-semibold text-zinc-900 truncate">
                                         @<?= htmlspecialchars($image->author_login ?? 'anonym') ?>
                                     </span>
                                 </div>
-                                <small class="text-[10px] text-zinc-400 font-medium shrink-0">
+                                <small class="text-[10px] text-zinc-500 font-medium shrink-0">
                                     <?= $image->created_at->format('d.m.Y H:i') ?>
                                 </small>
                             </div>
 
                             <?php if (!empty($image->description)): ?>
-                                <p class="text-xs text-zinc-600 leading-relaxed bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
+                                <p class="text-xs text-zinc-800 leading-relaxed bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
                                     <?= htmlspecialchars($image->description) ?>
                                 </p>
                             <?php endif; ?>
@@ -192,12 +192,12 @@
         
                 <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-white">
             <div class="flex items-center gap-3">
-                <div id="modalAuthorAvatar" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-700 font-bold text-xs flex items-center justify-center uppercase border border-zinc-200">
+                <div id="modalAuthorAvatar" class="w-8 h-8 rounded-full bg-zinc-800 text-white font-bold text-xs flex items-center justify-center uppercase">
                     A
                 </div>
                 <div>
                     <div id="modalAuthorLogin" class="text-sm font-bold text-zinc-900">@autor</div>
-                    <div id="modalCreatedAt" class="text-xs text-zinc-400">01.01.2026</div>
+                    <div id="modalCreatedAt" class="text-xs font-medium text-zinc-600">01.01.2026</div>
                 </div>
             </div>
             <div class="flex items-center gap-3">
@@ -236,7 +236,7 @@
         </div>
 
                 <div id="modalDescContainer" class="p-4 bg-zinc-50 border-t border-zinc-200">
-            <p id="modalDescription" class="text-sm text-zinc-700 whitespace-pre-wrap"></p>
+            <p id="modalDescription" class="text-sm text-zinc-900 whitespace-pre-wrap"></p>
         </div>
 
                 <div id="modalCommentsSection" class="p-4 sm:p-5 bg-white border-t border-zinc-200 overflow-y-auto max-h-[32vh]">
@@ -535,7 +535,7 @@
         }
 
         if (!listEl) return;
-        listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Načítání komentářů...</div>';
+        listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Načítání komentářů...</div>';
 
         try {
             const resp = await fetch('/gallery/comments?post_id=' + encodeURIComponent(postId), {
@@ -550,7 +550,7 @@
             if (data.success && Array.isArray(data.comments)) {
                 if (countEl) countEl.textContent = data.comments.length;
                 if (data.comments.length === 0) {
-                    listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Zatím žádné komentáře. Buďte první!</div>';
+                    listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Zatím žádné komentáře. Buďte první!</div>';
                 } else {
                     listEl.innerHTML = '';
                     data.comments.forEach(c => {
@@ -558,11 +558,11 @@
                     });
                 }
             } else {
-                listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Nepodařilo se načíst komentáře.</div>';
+                listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Nepodařilo se načíst komentáře.</div>';
             }
         } catch (e) {
             if (currentLoadingPostId === postId) {
-                listEl.innerHTML = '<div class="text-xs text-zinc-400 py-2">Chyba při načítání komentářů.</div>';
+                listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Chyba při načítání komentářů.</div>';
             }
         }
     }
@@ -581,17 +581,17 @@
             const avatarUrl = '/uploads/' + (c.author_avatar || c.avatar_path);
             avatarHtml = `<img src="${escapeHtml(avatarUrl)}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0">`;
         } else {
-            avatarHtml = `<div class="w-6 h-6 rounded-full bg-zinc-200 text-zinc-700 font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">${escapeHtml(initial)}</div>`;
+            avatarHtml = `<div class="w-6 h-6 rounded-full bg-zinc-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">${escapeHtml(initial)}</div>`;
         }
 
         div.innerHTML = `
             ${avatarHtml}
             <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1 mb-0.5">
-                    <span class="font-bold text-zinc-800 truncate">${escapeHtml(authorName)}</span>
-                    <time class="text-[10px] text-zinc-400 shrink-0">${escapeHtml(dateStr)}</time>
+                    <span class="font-bold text-zinc-900 truncate">${escapeHtml(authorName)}</span>
+                    <time class="text-[10px] text-zinc-500 font-medium shrink-0">${escapeHtml(dateStr)}</time>
                 </div>
-                <div class="text-zinc-700 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(c.body)}</div>
+                <div class="text-zinc-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(c.body)}</div>
             </div>
         `;
         return div;

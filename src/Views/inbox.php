@@ -174,7 +174,7 @@ foreach ($outgoingMessages as $msg) {
                                             </h4>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-400 font-medium">
+                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-500 font-medium">
                                         <time><?= htmlspecialchars($item['created_at_formatted']) ?></time>
                                         <svg class="w-3.5 h-3.5 text-zinc-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -185,7 +185,7 @@ foreach ($outgoingMessages as $msg) {
                                     <div class="mb-2.5 text-xs text-zinc-500">
                                         Odesílatel: <span class="font-semibold text-zinc-800"><?= htmlspecialchars($item['source_name'] ?? ('@' . ($item['source_login'] ?? 'Uživatel #' . $item['source_id']))) ?></span>
                                         <?php if (!empty($item['source_login'])): ?>
-                                            <span class="text-zinc-400">(@<?= htmlspecialchars($item['source_login']) ?>)</span>
+                                            <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($item['source_login']) ?>)</span>
                                         <?php endif; ?>
                                     </div>
                                     <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
@@ -210,13 +210,13 @@ foreach ($outgoingMessages as $msg) {
                                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                                 <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
                                                                 <?php if (!empty($tMsg['author_login'])): ?>
-                                                                    <span class="text-zinc-400">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                    <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
                                                                 <?php endif; ?>
                                                                 <?php if ($isCurrent): ?>
                                                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
                                                                 <?php endif; ?>
                                                             </div>
-                                                            <time class="text-[11px] text-zinc-400 shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                            <time class="text-[11px] text-zinc-500 font-medium shrink-0"><?= htmlspecialchars($tCreated) ?></time>
                                                         </div>
                                                         <?php if (!empty($tMsg['subject'])): ?>
                                                             <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
@@ -313,7 +313,7 @@ foreach ($outgoingMessages as $msg) {
                                             </h4>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-400 font-medium">
+                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-500 font-medium">
                                         <time><?= htmlspecialchars($item['created_at_formatted']) ?></time>
                                         <svg class="w-3.5 h-3.5 text-zinc-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -324,7 +324,7 @@ foreach ($outgoingMessages as $msg) {
                                     <div class="mb-2.5 text-xs text-zinc-500">
                                         Příjemce: <span class="font-semibold text-zinc-800"><?= htmlspecialchars($item['target_name'] ?? ('@' . ($item['target_login'] ?? 'Uživatel #' . $item['target_id']))) ?></span>
                                         <?php if (!empty($item['target_login'])): ?>
-                                            <span class="text-zinc-400">(@<?= htmlspecialchars($item['target_login']) ?>)</span>
+                                            <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($item['target_login']) ?>)</span>
                                         <?php endif; ?>
                                     </div>
                                     <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
@@ -349,13 +349,13 @@ foreach ($outgoingMessages as $msg) {
                                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                                 <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
                                                                 <?php if (!empty($tMsg['author_login'])): ?>
-                                                                    <span class="text-zinc-400">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                    <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
                                                                 <?php endif; ?>
                                                                 <?php if ($isCurrent): ?>
                                                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
                                                                 <?php endif; ?>
                                                             </div>
-                                                            <time class="text-[11px] text-zinc-400 shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                            <time class="text-[11px] text-zinc-500 font-medium shrink-0"><?= htmlspecialchars($tCreated) ?></time>
                                                         </div>
                                                         <?php if (!empty($tMsg['subject'])): ?>
                                                             <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
