@@ -95,12 +95,12 @@ foreach ($outgoingMessages as $msg) {
         </div>
     </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-zinc-300 overflow-hidden">
 
-                <div class="p-5 sm:p-6 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="p-5 sm:p-6 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">Poštovní schránka</h1>
-                <p class="text-xs text-zinc-500 mt-0.5">Vaše zprávy a konverzace</p>
+                <p class="text-xs text-zinc-600 mt-0.5">Vaše zprávy a konverzace</p>
             </div>
 
             <div>
@@ -113,7 +113,7 @@ foreach ($outgoingMessages as $msg) {
             </div>
         </div>
 
-                <div class="border-b border-zinc-200 bg-zinc-50/70 px-5 sm:px-6 flex gap-4 sm:gap-6">
+                <div class="border-b border-zinc-300 bg-zinc-50/70 px-5 sm:px-6 flex gap-4 sm:gap-6">
             <button type="button" id="tabBtnIncoming" class="relative py-3.5 px-1 text-xs font-bold border-b-2 border-red-600 text-red-600 transition flex items-center gap-2 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
@@ -124,7 +124,7 @@ foreach ($outgoingMessages as $msg) {
                 </span>
             </button>
 
-            <button type="button" id="tabBtnOutgoing" class="relative py-3.5 px-1 text-xs font-medium border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition flex items-center gap-2 cursor-pointer">
+            <button type="button" id="tabBtnOutgoing" class="relative py-3.5 px-1 text-xs font-medium border-b-2 border-transparent text-zinc-600 hover:text-zinc-800 transition flex items-center gap-2 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                 </svg>
@@ -139,14 +139,14 @@ foreach ($outgoingMessages as $msg) {
 
                         <div id="tabContentIncoming" class="space-y-3">
                 <?php if (empty($normalizedIncoming)): ?>
-                    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50">
-                        <div class="w-10 h-10 rounded-full bg-zinc-100 text-zinc-400 mx-auto flex items-center justify-center mb-2.5">
+                    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/50">
+                        <div class="w-10 h-10 rounded-full bg-zinc-100 text-zinc-500 mx-auto flex items-center justify-center mb-2.5">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                             </svg>
                         </div>
                         <h3 class="text-sm font-bold text-zinc-800">Žádné příchozí zprávy</h3>
-                        <p class="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">Zatím vám nikdo nenapsal. Můžete někoho kontaktovat jako první.</p>
+                        <p class="text-xs text-zinc-600 mt-1 max-w-sm mx-auto">Zatím vám nikdo nenapsal. Můžete někoho kontaktovat jako první.</p>
                         <a href="/mailbox/compose" class="inline-flex items-center gap-1 mt-3 text-xs font-semibold text-red-600 hover:text-red-700 hover:underline">
                             Napsat novou zprávu &rarr;
                         </a>
@@ -154,7 +154,7 @@ foreach ($outgoingMessages as $msg) {
                 <?php else: ?>
                     <div class="space-y-2.5">
                         <?php foreach ($normalizedIncoming as $item): ?>
-                            <details class="incoming-message-item group bg-white rounded-xl border <?= !$item['is_read'] ? 'border-red-300 ring-1 ring-red-100 bg-red-50/10 is-unread' : 'border-zinc-200 is-read' ?> transition hover:border-zinc-300 overflow-hidden shadow-sm"
+                            <details class="incoming-message-item group bg-white rounded-xl border <?= !$item['is_read'] ? 'border-red-300 ring-1 ring-red-100 bg-red-50/10 is-unread' : 'border-zinc-300 is-read' ?> transition hover:border-zinc-300 overflow-hidden shadow-sm"
                                      data-message-id="<?= htmlspecialchars((string) $item['id']) ?>"
                                      data-is-read="<?= $item['is_read'] ? '1' : '0' ?>">
                                 <summary class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer list-none select-none">
@@ -174,49 +174,49 @@ foreach ($outgoingMessages as $msg) {
                                             </h4>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-500 font-medium">
+                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-600 font-medium">
                                         <time><?= htmlspecialchars($item['created_at_formatted']) ?></time>
-                                        <svg class="w-3.5 h-3.5 text-zinc-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-3.5 h-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                         </svg>
                                     </div>
                                 </summary>
-                                <div class="px-4 pb-4 pt-2 border-t border-zinc-100 bg-zinc-50/50">
-                                    <div class="mb-2.5 text-xs text-zinc-500">
+                                <div class="px-4 pb-4 pt-2 border-t border-zinc-200 bg-zinc-50/50">
+                                    <div class="mb-2.5 text-xs text-zinc-600">
                                         Odesílatel: <span class="font-semibold text-zinc-800"><?= htmlspecialchars($item['source_name'] ?? ('@' . ($item['source_login'] ?? 'Uživatel #' . $item['source_id']))) ?></span>
                                         <?php if (!empty($item['source_login'])): ?>
-                                            <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($item['source_login']) ?>)</span>
+                                            <span class="text-zinc-600 font-medium">(@<?= htmlspecialchars($item['source_login']) ?>)</span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
+                                    <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-300/80">
                                         <?= nl2br(htmlspecialchars($item['body'])) ?>
                                     </div>
 
                                     <?php if (!empty($item['thread']) && count($item['thread']) > 1): ?>
-                                        <div class="mt-3.5 pt-3 border-t border-zinc-200/70">
-                                            <h5 class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div class="mt-3.5 pt-3 border-t border-zinc-300/70">
+                                            <h5 class="text-[11px] font-bold text-zinc-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                                                 </svg>
                                                 Historie konverzace (<?= count($item['thread']) ?> zpráv)
                                             </h5>
-                                            <div class="space-y-2 border-l-2 border-zinc-200 pl-3 ml-1">
+                                            <div class="space-y-2 border-l-2 border-zinc-300 pl-3 ml-1">
                                                 <?php foreach ($item['thread'] as $tMsg): 
                                                     $isCurrent = intval($tMsg['message_id']) === intval($item['id']);
                                                     $tCreated = !empty($tMsg['created_at']) ? (new DateTime($tMsg['created_at']))->format('d. m. Y H:i') : '';
                                                 ?>
-                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-200/80' ?>">
+                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-300/80' ?>">
                                                         <div class="flex items-center justify-between gap-2 mb-1">
                                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                                 <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
                                                                 <?php if (!empty($tMsg['author_login'])): ?>
-                                                                    <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                    <span class="text-zinc-600 font-medium">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
                                                                 <?php endif; ?>
                                                                 <?php if ($isCurrent): ?>
                                                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
                                                                 <?php endif; ?>
                                                             </div>
-                                                            <time class="text-[11px] text-zinc-500 font-medium shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                            <time class="text-[11px] text-zinc-600 font-medium shrink-0"><?= htmlspecialchars($tCreated) ?></time>
                                                         </div>
                                                         <?php if (!empty($tMsg['subject'])): ?>
                                                             <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
@@ -234,7 +234,7 @@ foreach ($outgoingMessages as $msg) {
                                                 <form method="POST" action="/mailbox/read" class="mark-read-form inline">
                                                     <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                                                     <input type="hidden" name="message_id" value="<?= htmlspecialchars((string) $item['id']) ?>">
-                                                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 shadow-sm transition cursor-pointer">
+                                                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 shadow-sm transition cursor-pointer">
                                                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                                         </svg>
@@ -242,7 +242,7 @@ foreach ($outgoingMessages as $msg) {
                                                     </button>
                                                 </form>
                                             <?php else: ?>
-                                                <span class="inline-flex items-center gap-1 text-xs text-zinc-500 font-medium">
+                                                <span class="inline-flex items-center gap-1 text-xs text-zinc-600 font-medium">
                                                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                                     </svg>
@@ -267,14 +267,14 @@ foreach ($outgoingMessages as $msg) {
 
                         <div id="tabContentOutgoing" class="space-y-3 hidden">
                 <?php if (empty($normalizedOutgoing)): ?>
-                    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50">
-                        <div class="w-10 h-10 rounded-full bg-zinc-100 text-zinc-400 mx-auto flex items-center justify-center mb-2.5">
+                    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/50">
+                        <div class="w-10 h-10 rounded-full bg-zinc-100 text-zinc-500 mx-auto flex items-center justify-center mb-2.5">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                             </svg>
                         </div>
                         <h3 class="text-sm font-bold text-zinc-800">Žádné odeslané zprávy</h3>
-                        <p class="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">Složka odeslaných zpráv je prázdná. Všechny vámi odeslané zprávy se zobrazí zde.</p>
+                        <p class="text-xs text-zinc-600 mt-1 max-w-sm mx-auto">Složka odeslaných zpráv je prázdná. Všechny vámi odeslané zprávy se zobrazí zde.</p>
                         <a href="/mailbox/compose" class="inline-flex items-center gap-1 mt-3 text-xs font-semibold text-red-600 hover:text-red-700 hover:underline">
                             Napsat první zprávu &rarr;
                         </a>
@@ -282,10 +282,10 @@ foreach ($outgoingMessages as $msg) {
                 <?php else: ?>
                     <div class="space-y-2.5">
                         <?php foreach ($normalizedOutgoing as $item): ?>
-                            <details class="group bg-white rounded-xl border border-zinc-200 transition hover:border-zinc-300 overflow-hidden shadow-sm">
+                            <details class="group bg-white rounded-xl border border-zinc-300 transition hover:border-zinc-300 overflow-hidden shadow-sm">
                                 <summary class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer list-none select-none">
                                     <div class="flex items-start sm:items-center gap-3">
-                                        <div class="p-1.5 rounded-full bg-zinc-100 text-zinc-500 shrink-0">
+                                        <div class="p-1.5 rounded-full bg-zinc-100 text-zinc-600 shrink-0">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                                             </svg>
@@ -303,7 +303,7 @@ foreach ($outgoingMessages as $msg) {
                                                         Přečteno příjemcem
                                                     </span>
                                                 <?php else: ?>
-                                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full">
+                                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-600 bg-zinc-100 px-2 py-0.5 rounded-full">
                                                         Doručeno (zatím nepřečteno)
                                                     </span>
                                                 <?php endif; ?>
@@ -313,49 +313,49 @@ foreach ($outgoingMessages as $msg) {
                                             </h4>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-500 font-medium">
+                                    <div class="flex items-center gap-2.5 self-end sm:self-auto text-xs text-zinc-600 font-medium">
                                         <time><?= htmlspecialchars($item['created_at_formatted']) ?></time>
-                                        <svg class="w-3.5 h-3.5 text-zinc-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-3.5 h-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                         </svg>
                                     </div>
                                 </summary>
-                                <div class="px-4 pb-4 pt-2 border-t border-zinc-100 bg-zinc-50/50">
-                                    <div class="mb-2.5 text-xs text-zinc-500">
+                                <div class="px-4 pb-4 pt-2 border-t border-zinc-200 bg-zinc-50/50">
+                                    <div class="mb-2.5 text-xs text-zinc-600">
                                         Příjemce: <span class="font-semibold text-zinc-800"><?= htmlspecialchars($item['target_name'] ?? ('@' . ($item['target_login'] ?? 'Uživatel #' . $item['target_id']))) ?></span>
                                         <?php if (!empty($item['target_login'])): ?>
-                                            <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($item['target_login']) ?>)</span>
+                                            <span class="text-zinc-600 font-medium">(@<?= htmlspecialchars($item['target_login']) ?>)</span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-200/80">
+                                    <div class="text-xs sm:text-sm text-zinc-700 whitespace-pre-line leading-relaxed font-normal bg-white p-3.5 rounded-lg border border-zinc-300/80">
                                         <?= nl2br(htmlspecialchars($item['body'])) ?>
                                     </div>
 
                                     <?php if (!empty($item['thread']) && count($item['thread']) > 1): ?>
-                                        <div class="mt-3.5 pt-3 border-t border-zinc-200/70">
-                                            <h5 class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div class="mt-3.5 pt-3 border-t border-zinc-300/70">
+                                            <h5 class="text-[11px] font-bold text-zinc-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                                                 </svg>
                                                 Historie konverzace (<?= count($item['thread']) ?> zpráv)
                                             </h5>
-                                            <div class="space-y-2 border-l-2 border-zinc-200 pl-3 ml-1">
+                                            <div class="space-y-2 border-l-2 border-zinc-300 pl-3 ml-1">
                                                 <?php foreach ($item['thread'] as $tMsg): 
                                                     $isCurrent = intval($tMsg['message_id']) === intval($item['id']);
                                                     $tCreated = !empty($tMsg['created_at']) ? (new DateTime($tMsg['created_at']))->format('d. m. Y H:i') : '';
                                                 ?>
-                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-200/80' ?>">
+                                                    <div class="p-2.5 rounded-lg text-xs <?= $isCurrent ? 'bg-red-50/60 border border-red-200 ring-1 ring-red-100' : 'bg-white border border-zinc-300/80' ?>">
                                                         <div class="flex items-center justify-between gap-2 mb-1">
                                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                                 <span class="font-semibold text-zinc-800"><?= htmlspecialchars($tMsg['author_name'] ?? ('@' . ($tMsg['author_login'] ?? ''))) ?></span>
                                                                 <?php if (!empty($tMsg['author_login'])): ?>
-                                                                    <span class="text-zinc-500 font-medium">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
+                                                                    <span class="text-zinc-600 font-medium">(@<?= htmlspecialchars($tMsg['author_login']) ?>)</span>
                                                                 <?php endif; ?>
                                                                 <?php if ($isCurrent): ?>
                                                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Tato zpráva</span>
                                                                 <?php endif; ?>
                                                             </div>
-                                                            <time class="text-[11px] text-zinc-500 font-medium shrink-0"><?= htmlspecialchars($tCreated) ?></time>
+                                                            <time class="text-[11px] text-zinc-600 font-medium shrink-0"><?= htmlspecialchars($tCreated) ?></time>
                                                         </div>
                                                         <?php if (!empty($tMsg['subject'])): ?>
                                                             <div class="font-medium text-zinc-700 mb-0.5"><?= htmlspecialchars($tMsg['subject']) ?></div>
@@ -391,10 +391,10 @@ foreach ($outgoingMessages as $msg) {
 
         function showIncoming() {
             btnIncoming.classList.add('border-red-600', 'text-red-600', 'font-bold');
-            btnIncoming.classList.remove('border-transparent', 'text-zinc-500', 'font-medium');
+            btnIncoming.classList.remove('border-transparent', 'text-zinc-600', 'font-medium');
 
             btnOutgoing.classList.remove('border-red-600', 'text-red-600', 'font-bold');
-            btnOutgoing.classList.add('border-transparent', 'text-zinc-500', 'font-medium');
+            btnOutgoing.classList.add('border-transparent', 'text-zinc-600', 'font-medium');
 
             contentIncoming.classList.remove('hidden');
             contentOutgoing.classList.add('hidden');
@@ -403,10 +403,10 @@ foreach ($outgoingMessages as $msg) {
 
         function showOutgoing() {
             btnOutgoing.classList.add('border-red-600', 'text-red-600', 'font-bold');
-            btnOutgoing.classList.remove('border-transparent', 'text-zinc-500', 'font-medium');
+            btnOutgoing.classList.remove('border-transparent', 'text-zinc-600', 'font-medium');
 
             btnIncoming.classList.remove('border-red-600', 'text-red-600', 'font-bold');
-            btnIncoming.classList.add('border-transparent', 'text-zinc-500', 'font-medium');
+            btnIncoming.classList.add('border-transparent', 'text-zinc-600', 'font-medium');
 
             contentOutgoing.classList.remove('hidden');
             contentIncoming.classList.add('hidden');
@@ -450,7 +450,7 @@ foreach ($outgoingMessages as $msg) {
 
             const messageId = item.dataset.messageId;
             item.classList.remove('border-red-300', 'ring-1', 'ring-red-100', 'bg-red-50/10', 'is-unread', 'border-blue-300', 'ring-blue-100', 'bg-blue-50/20');
-            item.classList.add('border-zinc-200', 'is-read');
+            item.classList.add('border-zinc-300', 'is-read');
 
             const dot = item.querySelector('.status-dot');
             if (dot) {
@@ -471,7 +471,7 @@ foreach ($outgoingMessages as $msg) {
 
             const actionContainer = item.querySelector('.read-action-container');
             if (actionContainer) {
-                actionContainer.innerHTML = '<span class="inline-flex items-center gap-1 text-xs text-zinc-500 font-medium"><svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> Přečteno</span>';
+                actionContainer.innerHTML = '<span class="inline-flex items-center gap-1 text-xs text-zinc-600 font-medium"><svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> Přečteno</span>';
             }
 
             updateUnreadCount();

@@ -8,10 +8,10 @@
 
 <div class="space-y-8">
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-300">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">Galerie</h1>
-            <p class="text-sm text-zinc-500 mt-0.5">
+            <p class="text-sm text-zinc-600 mt-0.5">
                 Prohlížejte a sdílejte inspiraci a příspěvky s ostatními.
             </p>
         </div>
@@ -25,9 +25,9 @@
     </div>
 
         <?php if ($user !== null): ?>
-        <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-zinc-200">
+        <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-zinc-300">
             <h2 class="text-base font-bold text-zinc-900 mb-4 flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold">+</span>
+                <span class="w-6 h-6 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold">+</span>
                 Nový příspěvek
             </h2>
 
@@ -35,15 +35,15 @@
                 <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="photos" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">Vyberte fotky:</label>
+                        <label for="photos" class="block text-xs font-bold text-zinc-800 uppercase tracking-wider mb-1.5">Vyberte fotky:</label>
                         <input type="file" id="photos" name="photos[]" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff" required 
-                               class="block w-full text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-800 hover:file:bg-zinc-200 cursor-pointer border border-zinc-200 rounded-xl p-1 bg-zinc-50/50">
+                               class="block w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-200 file:text-zinc-800 hover:file:bg-zinc-300 cursor-pointer border border-zinc-300 rounded-xl p-1 bg-zinc-50">
                     </div>
 
                     <div>
-                        <label for="description" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">Popis příspěvku:</label>
+                        <label for="description" class="block text-xs font-bold text-zinc-800 uppercase tracking-wider mb-1.5">Popis příspěvku:</label>
                         <textarea id="description" name="description" rows="2" placeholder="Napište něco k tomuto příspěvku..." 
-                                  class="w-full px-3 py-2 border border-zinc-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors"></textarea>
+                                  class="w-full px-3 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors"></textarea>
                     </div>
                 </div>
 
@@ -60,19 +60,19 @@
         <section>
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-bold text-zinc-900">Příspěvky</h2>
-            <span class="text-xs text-zinc-500 font-medium">Celkem: <?= count($images ?? []) ?></span>
+            <span class="text-xs text-zinc-600 font-medium">Celkem: <?= count($images ?? []) ?></span>
         </div>
 
         <?php if (empty($images)): ?>
             <div class="text-center py-16 bg-white rounded-2xl border border-dashed border-zinc-300">
                 <div class="mx-auto w-12 h-12 text-zinc-400 mb-2 flex items-center justify-center text-3xl">🖼️</div>
                 <h3 class="text-sm font-bold text-zinc-700">Zatím zde nejsou žádné příspěvky</h3>
-                <p class="text-xs text-zinc-500 mt-1">Buďte první a sdílejte svůj příspěvek.</p>
+                <p class="text-xs text-zinc-600 mt-1">Buďte první a sdílejte svůj příspěvek.</p>
             </div>
         <?php else: ?>
             <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
                 <?php foreach ($images as $cIndex => $image): ?>
-                    <article class="break-inside-avoid bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 border border-zinc-200 group mb-4">
+                    <article class="break-inside-avoid bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 border border-zinc-300 group mb-4">
                         
                         <?php if (count($image->images) > 1): ?>
                                                         <div class="relative overflow-hidden bg-zinc-100 cursor-pointer card-carousel group/carousel aspect-[3/4]" 
@@ -129,13 +129,13 @@
                                         @<?= htmlspecialchars($image->author_login ?? 'anonym') ?>
                                     </span>
                                 </div>
-                                <small class="text-[10px] text-zinc-500 font-medium shrink-0">
+                                <small class="text-[10px] text-zinc-600 font-medium shrink-0">
                                     <?= $image->created_at->format('d.m.Y H:i') ?>
                                 </small>
                             </div>
 
                             <?php if (!empty($image->description)): ?>
-                                <p class="text-xs text-zinc-800 leading-relaxed bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
+                                <p class="text-xs text-zinc-800 leading-relaxed bg-zinc-50 p-2.5 rounded-xl border border-zinc-200">
                                     <?= htmlspecialchars($image->description) ?>
                                 </p>
                             <?php endif; ?>
@@ -145,7 +145,7 @@
                             $isAdmin = $user !== null && ($user['role'] ?? '') === 'admin';
                             $postId = (int) ($image->post_id ?? $image->image_id);
                             ?>
-                            <div class="pt-2 border-t border-zinc-100 flex items-center justify-between">
+                            <div class="pt-2 border-t border-zinc-200 flex items-center justify-between">
                                 <button type="button" 
                                         onclick="event.stopPropagation(); toggleLike(<?= $postId ?>, this);" 
                                         data-post-id="<?= $postId ?>"
@@ -190,7 +190,7 @@
     <div class="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]" 
          onclick="event.stopPropagation()">
         
-                <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-white">
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-300 bg-white">
             <div class="flex items-center gap-3">
                 <div id="modalAuthorAvatar" class="w-8 h-8 rounded-full bg-zinc-800 text-white font-bold text-xs flex items-center justify-center uppercase">
                     A
@@ -209,7 +209,7 @@
                     </svg>
                     <span id="modalLikeCount">0</span>
                 </button>
-                <span id="modalCounter" class="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full hidden">1 / 1</span>
+                <span id="modalCounter" class="text-xs font-semibold text-zinc-600 bg-zinc-100 px-2.5 py-1 rounded-full hidden">1 / 1</span>
                 <button type="button" 
                         onclick="closeGalleryModal()" 
                         class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition cursor-pointer text-base font-bold"
@@ -235,14 +235,14 @@
             </button>
         </div>
 
-                <div id="modalDescContainer" class="p-4 bg-zinc-50 border-t border-zinc-200">
+                <div id="modalDescContainer" class="p-4 bg-zinc-50 border-t border-zinc-300">
             <p id="modalDescription" class="text-sm text-zinc-900 whitespace-pre-wrap"></p>
         </div>
 
-                <div id="modalCommentsSection" class="p-4 sm:p-5 bg-white border-t border-zinc-200 overflow-y-auto max-h-[32vh]">
+                <div id="modalCommentsSection" class="p-4 sm:p-5 bg-white border-t border-zinc-300 overflow-y-auto max-h-[32vh]">
             <h4 class="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-3 flex items-center justify-between">
                 <span class="flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                     </svg>
                     Komentáře (<span id="modalCommentsCount">0</span>)
@@ -274,7 +274,7 @@
                     <div id="modalCommentError" class="text-red-600 text-xs mt-1 hidden"></div>
                 </form>
             <?php else: ?>
-                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-500 text-center">
+                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-300 text-xs text-zinc-600 text-center">
                     Pro přidání komentáře se musíte <a href="/login" class="font-semibold text-red-600 hover:underline">přihlásit</a>.
                 </div>
             <?php endif; ?>
@@ -535,7 +535,7 @@
         }
 
         if (!listEl) return;
-        listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Načítání komentářů...</div>';
+        listEl.innerHTML = '<div class="text-xs text-zinc-600 font-medium py-2">Načítání komentářů...</div>';
 
         try {
             const resp = await fetch('/gallery/comments?post_id=' + encodeURIComponent(postId), {
@@ -550,7 +550,7 @@
             if (data.success && Array.isArray(data.comments)) {
                 if (countEl) countEl.textContent = data.comments.length;
                 if (data.comments.length === 0) {
-                    listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Zatím žádné komentáře. Buďte první!</div>';
+                    listEl.innerHTML = '<div class="text-xs text-zinc-600 font-medium py-2">Zatím žádné komentáře. Buďte první!</div>';
                 } else {
                     listEl.innerHTML = '';
                     data.comments.forEach(c => {
@@ -558,18 +558,18 @@
                     });
                 }
             } else {
-                listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Nepodařilo se načíst komentáře.</div>';
+                listEl.innerHTML = '<div class="text-xs text-zinc-600 font-medium py-2">Nepodařilo se načíst komentáře.</div>';
             }
         } catch (e) {
             if (currentLoadingPostId === postId) {
-                listEl.innerHTML = '<div class="text-xs text-zinc-500 font-medium py-2">Chyba při načítání komentářů.</div>';
+                listEl.innerHTML = '<div class="text-xs text-zinc-600 font-medium py-2">Chyba při načítání komentářů.</div>';
             }
         }
     }
 
     function createCommentElement(c) {
         const div = document.createElement('div');
-        div.className = 'flex items-start gap-2.5 p-2 rounded-xl bg-zinc-50 border border-zinc-100 text-xs';
+        div.className = 'flex items-start gap-2.5 p-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs';
 
         const authorName = c.author_name || c.name || ('@' + (c.author_login || c.login || ''));
         const authorLogin = c.author_login || c.login || '';
@@ -589,7 +589,7 @@
             <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1 mb-0.5">
                     <span class="font-bold text-zinc-900 truncate">${escapeHtml(authorName)}</span>
-                    <time class="text-[10px] text-zinc-500 font-medium shrink-0">${escapeHtml(dateStr)}</time>
+                    <time class="text-[10px] text-zinc-600 font-medium shrink-0">${escapeHtml(dateStr)}</time>
                 </div>
                 <div class="text-zinc-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(c.body)}</div>
             </div>
