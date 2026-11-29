@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @@var array{id: int, login: string, role: string}|null $user
+ * @var array{id: int, login: string, role: string}|null $user
  * @var array<string, string>|null $notifications
  * @var list<string>|null $errors
  * @var array{target_login?: string, subject?: string, body?: string}|null $old
@@ -42,7 +42,7 @@ if ($parentMessage) {
 
 <div class="max-w-4xl mx-auto my-3 sm:my-6 bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
 
-        <div class="p-4 sm:p-6 border-b border-zinc-100 flex items-center justify-between gap-4">
+    <div class="p-4 sm:p-6 border-b border-zinc-100 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -63,7 +63,7 @@ if ($parentMessage) {
         </a>
     </div>
 
-        <?php if (!empty($errors)): ?>
+    <?php if (!empty($errors)): ?>
         <div class="m-5 mb-0 p-3.5 rounded-xl bg-red-50 border border-red-200">
             <div class="text-xs font-bold text-red-800 uppercase tracking-wider mb-1">Chyba při odesílání zprávy:</div>
             <ul class="text-red-700 text-xs list-disc list-inside space-y-0.5">
@@ -74,7 +74,7 @@ if ($parentMessage) {
         </div>
     <?php endif; ?>
 
-        <?php if ($parentMessage): 
+    <?php if ($parentMessage):
         $parentAuthor = \App\Models\UserRepo::getById($parentMessage->source_id);
         $parentAuthorName = $parentAuthor ? $parentAuthor->getDisplayName() : ('@' . ($parentAuthor->login ?? ''));
     ?>
@@ -92,70 +92,70 @@ if ($parentMessage) {
         </div>
     <?php endif; ?>
 
-        <form id="sendMessageForm" method="POST" action="/mailbox/send" novalidate class="p-5 sm:p-6 space-y-4">
+    <form id="sendMessageForm" method="POST" action="/mailbox/send" novalidate class="p-5 sm:p-6 space-y-4">
         <?= $csrf_field ?? \App\Core\Csrf::getFormField() ?>
         <?php if ($replyToId): ?>
             <input type="hidden" name="reply_to_id" value="<?= htmlspecialchars((string) $replyToId) ?>">
         <?php endif; ?>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-            
-                        <div class="flex flex-col h-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+
+            <div class="flex flex-col h-full">
                 <label for="body" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">
                     Text zprávy: <span class="text-red-600">*</span>
                 </label>
-                <textarea id="body" 
-                          name="body" 
-                          rows="6" 
-                          required 
-                          placeholder="Sem napište obsah vaší zprávy..."
-                          class="w-full flex-1 min-h-[140px] px-3.5 py-2.5 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors resize-none"><?= $prefillBody ?></textarea>
+                <textarea id="body"
+                    name="body"
+                    rows="6"
+                    required
+                    placeholder="Sem napište obsah vaší zprávy..."
+                    class="w-full flex-1 min-h-[140px] px-3.5 py-2.5 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors resize-none"><?= $prefillBody ?></textarea>
                 <div id="bodyError" class="text-red-600 text-xs mt-1 empty:hidden"></div>
             </div>
 
-                        <div class="space-y-4">
-                                <div class="relative">
+            <div class="space-y-4">
+                <div class="relative">
                     <label for="target_login" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">
                         Příjemce (uživatelské jméno / login): <span class="text-red-600">*</span>
                     </label>
                     <div class="relative">
-                        <input type="text" 
-                               id="target_login" 
-                               name="target_login" 
-                               required 
-                               value="<?= $prefillTargetLogin ?>"
-                               placeholder="např. novak"
-                               autocomplete="off"
-                               class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
-                                                <div id="recipientsDropdown" class="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-zinc-200 z-30 max-h-48 overflow-y-auto hidden"></div>
+                        <input type="text"
+                            id="target_login"
+                            name="target_login"
+                            required
+                            value="<?= $prefillTargetLogin ?>"
+                            placeholder="např. novak"
+                            autocomplete="off"
+                            class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
+                        <div id="recipientsDropdown" class="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-zinc-200 z-30 max-h-48 overflow-y-auto hidden"></div>
                     </div>
                     <div id="recipientHint" class="text-xs text-emerald-600 font-medium mt-1 empty:hidden"></div>
                     <div id="targetLoginError" class="text-red-600 text-xs mt-1 empty:hidden"></div>
                 </div>
 
-                                <div>
+                <div>
                     <label for="subject" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1">
                         Předmět zprávy <span class="text-zinc-400 font-normal lowercase">(volitelné)</span>:
                     </label>
-                    <input type="text" 
-                           id="subject" 
-                           name="subject" 
-                           value="<?= $prefillSubject ?>"
-                           placeholder="např. Dotaz k fotografii"
-                           maxlength="255"
-                           class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
+                    <input type="text"
+                        id="subject"
+                        name="subject"
+                        value="<?= $prefillSubject ?>"
+                        placeholder="např. Dotaz k fotografii"
+                        maxlength="255"
+                        class="w-full px-3.5 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors">
                     <div id="subjectError" class="text-red-600 text-xs mt-1 empty:hidden"></div>
                 </div>
             </div>
 
         </div>
 
-                <div class="pt-3 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="pt-3 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <a href="/mailbox" class="w-full sm:w-auto text-center px-4 py-2 text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 rounded-full transition">
                 &larr; Zrušit
             </a>
-            <button type="submit" 
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full shadow-sm text-xs font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition cursor-pointer">
+            <button type="submit"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full shadow-sm text-xs font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                 </svg>
@@ -197,8 +197,8 @@ if ($parentMessage) {
             if (!clean) {
                 return recipientsData;
             }
-            return recipientsData.filter(r => 
-                r.login.toLowerCase().includes(clean) || 
+            return recipientsData.filter(r =>
+                r.login.toLowerCase().includes(clean) ||
                 r.name.toLowerCase().includes(clean)
             );
         }
@@ -241,7 +241,13 @@ if ($parentMessage) {
 
         function escapeHtml(str) {
             if (!str) return '';
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
             return String(str).replace(/[&<>"']/g, m => map[m]);
         }
 
@@ -309,7 +315,9 @@ if ($parentMessage) {
                 items.forEach((it, idx) => {
                     if (idx === selectedIndex) {
                         it.classList.add('bg-zinc-100');
-                        it.scrollIntoView({ block: 'nearest' });
+                        it.scrollIntoView({
+                            block: 'nearest'
+                        });
                     } else {
                         it.classList.remove('bg-zinc-100');
                     }

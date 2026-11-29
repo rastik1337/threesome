@@ -1,6 +1,7 @@
 <?php
+
 /**
- * @@var array{id: int, login: string, role: string}|null $user Přihlášený uživatel nebo null
+ * @var array{id: int, login: string, role: string}|null $user Přihlášený uživatel nebo null
  * @var App\Models\Image[] $images Pole všech fotografií s autory
  * @var string|null $csrf_field Skrytý input s CSRF tokenem
  */
@@ -8,7 +9,7 @@
 
 <div class="space-y-8">
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-300">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-300">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">Galerie</h1>
             <p class="text-sm text-zinc-600 mt-0.5">
@@ -24,7 +25,7 @@
         <?php endif; ?>
     </div>
 
-        <?php if ($user !== null): ?>
+    <?php if ($user !== null): ?>
         <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-zinc-300">
             <h2 class="text-base font-bold text-zinc-900 mb-4 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-bold">+</span>
@@ -36,20 +37,20 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="photos" class="block text-xs font-bold text-zinc-800 uppercase tracking-wider mb-1.5">Vyberte fotky:</label>
-                        <input type="file" id="photos" name="photos[]" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff" required 
-                               class="block w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-200 file:text-zinc-800 hover:file:bg-zinc-300 cursor-pointer border border-zinc-300 rounded-xl p-1 bg-zinc-50">
+                        <input type="file" id="photos" name="photos[]" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff" required
+                            class="block w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-200 file:text-zinc-800 hover:file:bg-zinc-300 cursor-pointer border border-zinc-300 rounded-xl p-1 bg-zinc-50">
                     </div>
 
                     <div>
                         <label for="description" class="block text-xs font-bold text-zinc-800 uppercase tracking-wider mb-1.5">Popis příspěvku:</label>
-                        <textarea id="description" name="description" rows="2" placeholder="Napište něco k tomuto příspěvku..." 
-                                  class="w-full px-3 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors"></textarea>
+                        <textarea id="description" name="description" rows="2" placeholder="Napište něco k tomuto příspěvku..."
+                            class="w-full px-3 py-2 border border-zinc-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm text-zinc-900 transition-colors"></textarea>
                     </div>
                 </div>
 
                 <div class="flex justify-end pt-1">
-                    <button type="submit" 
-                            class="w-full sm:w-auto px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-full shadow-sm transition cursor-pointer">
+                    <button type="submit"
+                        class="w-full sm:w-auto px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded-full shadow-sm transition cursor-pointer">
                         Zveřejnit příspěvek
                     </button>
                 </div>
@@ -57,7 +58,7 @@
         </section>
     <?php endif; ?>
 
-        <section>
+    <section>
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-bold text-zinc-900">Příspěvky</h2>
             <span class="text-xs text-zinc-600 font-medium">Celkem: <?= count($images ?? []) ?></span>
@@ -73,53 +74,55 @@
             <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
                 <?php foreach ($images as $cIndex => $image): ?>
                     <article class="break-inside-avoid bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 border border-zinc-300 group mb-4">
-                        
+
                         <?php if (count($image->images) > 1): ?>
-                                                        <div class="relative overflow-hidden bg-zinc-100 cursor-pointer card-carousel group/carousel aspect-[3/4]" 
-                                 data-card-index="<?= $cIndex ?>" 
-                                 onclick="openGalleryModal(<?= $cIndex ?>, getCardActiveSlide(this))">
-                                
+                            <div class="relative overflow-hidden bg-zinc-100 cursor-pointer card-carousel group/carousel aspect-[3/4]"
+                                data-card-index="<?= $cIndex ?>"
+                                onclick="openGalleryModal(<?= $cIndex ?>, getCardActiveSlide(this))">
+
                                 <?php foreach ($image->images as $idx => $subImg): ?>
-                                    <img src="/uploads/<?= htmlspecialchars($subImg['file_path']) ?>" 
-                                         alt="<?= htmlspecialchars($image->description ?? 'Příspěvek') ?>" 
-                                         class="carousel-slide w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02] <?= $idx === 0 ? 'block' : 'hidden' ?>"
-                                         data-slide-index="<?= $idx ?>">
+                                    <img src="/uploads/<?= htmlspecialchars($subImg['file_path']) ?>"
+                                        alt="<?= htmlspecialchars($image->description ?? 'Příspěvek') ?>"
+                                        class="carousel-slide w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02] <?= $idx === 0 ? 'block' : 'hidden' ?>"
+                                        data-slide-index="<?= $idx ?>">
                                 <?php endforeach; ?>
 
-                                                                <div class="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm pointer-events-none z-10">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <div class="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm pointer-events-none z-10">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
                                     <span><?= count($image->images) ?></span>
                                 </div>
 
-                                                                <button type="button" 
-                                        onclick="event.stopPropagation(); prevCardSlide(this);" 
-                                        class="carousel-prev-btn absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-zinc-800 shadow-md flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-150 cursor-pointer z-10 text-sm font-bold"
-                                        title="Předchozí fotka">
+                                <button type="button"
+                                    onclick="event.stopPropagation(); prevCardSlide(this);"
+                                    class="carousel-prev-btn absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-zinc-800 shadow-md flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-150 cursor-pointer z-10 text-sm font-bold"
+                                    title="Předchozí fotka">
                                     &#10094;
                                 </button>
-                                <button type="button" 
-                                        onclick="event.stopPropagation(); nextCardSlide(this);" 
-                                        class="carousel-next-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-zinc-800 shadow-md flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-150 cursor-pointer z-10 text-sm font-bold"
-                                        title="Další fotka">
+                                <button type="button"
+                                    onclick="event.stopPropagation(); nextCardSlide(this);"
+                                    class="carousel-next-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-zinc-800 shadow-md flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-150 cursor-pointer z-10 text-sm font-bold"
+                                    title="Další fotka">
                                     &#10095;
                                 </button>
 
-                                                                <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 pointer-events-none z-10">
+                                <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 pointer-events-none z-10">
                                     <?php foreach ($image->images as $idx => $_): ?>
                                         <span class="carousel-dot h-1.5 rounded-full transition-all duration-150 <?= $idx === 0 ? 'bg-white w-3' : 'bg-white/60 w-1.5' ?>"></span>
                                     <?php endforeach; ?>
                                 </div>
                             </div>
                         <?php else: ?>
-                                                        <div class="relative overflow-hidden bg-zinc-100 cursor-pointer" 
-                                 onclick="openGalleryModal(<?= $cIndex ?>, 0)">
-                                <img src="/uploads/<?= htmlspecialchars($image->file_path) ?>" 
-                                     alt="<?= htmlspecialchars($image->description ?? 'Příspěvek') ?>" 
-                                     class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-200">
+                            <div class="relative overflow-hidden bg-zinc-100 cursor-pointer"
+                                onclick="openGalleryModal(<?= $cIndex ?>, 0)">
+                                <img src="/uploads/<?= htmlspecialchars($image->file_path) ?>"
+                                    alt="<?= htmlspecialchars($image->description ?? 'Příspěvek') ?>"
+                                    class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-200">
                             </div>
                         <?php endif; ?>
 
-                                                <div class="p-3.5 space-y-2.5">
+                        <div class="p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <div class="w-6 h-6 rounded-full bg-zinc-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">
@@ -140,17 +143,17 @@
                                 </p>
                             <?php endif; ?>
 
-                                                        <?php 
+                            <?php
                             $isOwner = $user !== null && $image->user_id === $user['id'];
                             $isAdmin = $user !== null && ($user['role'] ?? '') === 'admin';
                             $postId = (int) ($image->post_id ?? $image->image_id);
                             ?>
                             <div class="pt-2 border-t border-zinc-200 flex items-center justify-between">
-                                <button type="button" 
-                                        onclick="event.stopPropagation(); toggleLike(<?= $postId ?>, this);" 
-                                        data-post-id="<?= $postId ?>"
-                                        class="like-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer <?= !empty($image->is_liked) ? 'text-red-600 bg-red-50 hover:bg-red-100 fill-red-600' : 'text-zinc-600 hover:text-red-600 bg-zinc-50 hover:bg-red-50' ?>"
-                                        title="<?= !empty($image->is_liked) ? 'Už se mi nelíbí' : 'To se mi líbí' ?>">
+                                <button type="button"
+                                    onclick="event.stopPropagation(); toggleLike(<?= $postId ?>, this);"
+                                    data-post-id="<?= $postId ?>"
+                                    class="like-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer <?= !empty($image->is_liked) ? 'text-red-600 bg-red-50 hover:bg-red-100 fill-red-600' : 'text-zinc-600 hover:text-red-600 bg-zinc-50 hover:bg-red-50' ?>"
+                                    title="<?= !empty($image->is_liked) ? 'Už se mi nelíbí' : 'To se mi líbí' ?>">
                                     <svg class="like-icon w-4 h-4 <?= !empty($image->is_liked) ? 'fill-red-600 stroke-red-600' : 'fill-none stroke-current' ?> transition-transform active:scale-125" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                     </svg>
@@ -164,8 +167,8 @@
                                         <?php if ($image->post_id): ?>
                                             <input type="hidden" name="post_id" value="<?= $image->post_id ?>">
                                         <?php endif; ?>
-                                        <button type="submit" 
-                                                class="px-2.5 py-1 text-xs font-medium text-zinc-600 hover:text-red-600 hover:bg-red-50 rounded-full transition cursor-pointer flex items-center gap-1">
+                                        <button type="submit"
+                                            class="px-2.5 py-1 text-xs font-medium text-zinc-600 hover:text-red-600 hover:bg-red-50 rounded-full transition cursor-pointer flex items-center gap-1">
                                             <svg class="w-3.5 h-3.5 text-zinc-400 group-hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                             </svg>
@@ -184,13 +187,13 @@
 
 </div>
 
-<div id="galleryDetailModal" 
-     class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" 
-     onclick="closeGalleryModal(event)">
-    <div class="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]" 
-         onclick="event.stopPropagation()">
-        
-                <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-300 bg-white">
+<div id="galleryDetailModal"
+    class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+    onclick="closeGalleryModal(event)">
+    <div class="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+        onclick="event.stopPropagation()">
+
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-300 bg-white">
             <div class="flex items-center gap-3">
                 <div id="modalAuthorAvatar" class="w-8 h-8 rounded-full bg-zinc-800 text-white font-bold text-xs flex items-center justify-center uppercase">
                     A
@@ -201,45 +204,45 @@
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <button id="modalLikeBtn" type="button" onclick="toggleModalLike()" 
-                        class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
-                        title="To se mi líbí">
+                <button id="modalLikeBtn" type="button" onclick="toggleModalLike()"
+                    class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+                    title="To se mi líbí">
                     <svg id="modalLikeIcon" class="w-4 h-4 fill-none stroke-current transition-transform active:scale-125" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                     </svg>
                     <span id="modalLikeCount">0</span>
                 </button>
                 <span id="modalCounter" class="text-xs font-semibold text-zinc-600 bg-zinc-100 px-2.5 py-1 rounded-full hidden">1 / 1</span>
-                <button type="button" 
-                        onclick="closeGalleryModal()" 
-                        class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition cursor-pointer text-base font-bold"
-                        title="Zavřít okno (Esc)">
+                <button type="button"
+                    onclick="closeGalleryModal()"
+                    class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition cursor-pointer text-base font-bold"
+                    title="Zavřít okno (Esc)">
                     &times;
                 </button>
             </div>
         </div>
 
-                <div class="relative bg-zinc-950 flex-1 flex items-center justify-center min-h-[220px] max-h-[50vh] sm:max-h-[55vh] overflow-hidden">
+        <div class="relative bg-zinc-950 flex-1 flex items-center justify-center min-h-[220px] max-h-[50vh] sm:max-h-[55vh] overflow-hidden">
             <img id="modalImage" src="" alt="Detail příspěvku" class="max-h-[50vh] sm:max-h-[55vh] w-auto max-w-full object-contain select-none">
-            
-                        <button id="modalPrevBtn" type="button" onclick="navigateModal(-1)" 
-                    class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
-                    title="Předchozí fotka (Šipka vlevo)">
+
+            <button id="modalPrevBtn" type="button" onclick="navigateModal(-1)"
+                class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
+                title="Předchozí fotka (Šipka vlevo)">
                 &#10094;
             </button>
-            
-                        <button id="modalNextBtn" type="button" onclick="navigateModal(1)" 
-                    class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
-                    title="Další fotka (Šipka vpravo)">
+
+            <button id="modalNextBtn" type="button" onclick="navigateModal(1)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition cursor-pointer text-xl select-none"
+                title="Další fotka (Šipka vpravo)">
                 &#10095;
             </button>
         </div>
 
-                <div id="modalDescContainer" class="p-4 bg-zinc-50 border-t border-zinc-300">
+        <div id="modalDescContainer" class="p-4 bg-zinc-50 border-t border-zinc-300">
             <p id="modalDescription" class="text-sm text-zinc-900 whitespace-pre-wrap"></p>
         </div>
 
-                <div id="modalCommentsSection" class="p-4 sm:p-5 bg-white border-t border-zinc-300 overflow-y-auto max-h-[32vh]">
+        <div id="modalCommentsSection" class="p-4 sm:p-5 bg-white border-t border-zinc-300 overflow-y-auto max-h-[32vh]">
             <h4 class="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-3 flex items-center justify-between">
                 <span class="flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -249,25 +252,25 @@
                 </span>
             </h4>
 
-                        <div id="modalCommentsList" class="space-y-2.5 mb-4">
-                            </div>
+            <div id="modalCommentsList" class="space-y-2.5 mb-4">
+            </div>
 
-                        <?php if (!empty($user)): ?>
+            <?php if (!empty($user)): ?>
                 <form id="modalCommentForm" onsubmit="submitModalComment(event)" class="mt-3">
                     <input type="hidden" id="modalCommentPostId" name="post_id" value="">
                     <input type="hidden" id="modalCommentImageId" name="image_id" value="">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
                     <div class="flex gap-2">
-                        <input type="text" 
-                               id="modalCommentInput" 
-                               name="body" 
-                               required 
-                               maxlength="5000"
-                               placeholder="Napište komentář..." 
-                               class="flex-1 px-3.5 py-2 border border-zinc-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
-                        <button type="submit" 
-                                id="modalCommentSubmitBtn"
-                                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-sm transition shrink-0 cursor-pointer">
+                        <input type="text"
+                            id="modalCommentInput"
+                            name="body"
+                            required
+                            maxlength="5000"
+                            placeholder="Napište komentář..."
+                            class="flex-1 px-3.5 py-2 border border-zinc-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                        <button type="submit"
+                            id="modalCommentSubmitBtn"
+                            class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-sm transition shrink-0 cursor-pointer">
                             Odeslat
                         </button>
                     </div>
@@ -283,18 +286,19 @@
 </div>
 
 <script>
-    const galleryItems = <?= json_encode(array_map(function($img) {
-        return [
-            'id' => $img->post_id ?? $img->image_id,
-            'post_id' => $img->post_id ?? $img->image_id,
-            'author_login' => $img->author_login ?? 'anonym',
-            'created_at' => $img->created_at->format('d.m.Y H:i'),
-            'description' => $img->description ?? '',
-            'likes_count' => (int) ($img->likes_count ?? 0),
-            'is_liked' => !empty($img->is_liked),
-            'images' => array_map(fn($i) => ['id' => $i['image_id'], 'url' => '/uploads/' . $i['file_path']], $img->images)
-        ];
-    }, $images ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+    const galleryItems = <?= json_encode(array_map(function ($img) {
+                                return [
+                                    'id' => $img->post_id ?? $img->image_id,
+                                    'post_id' => $img->post_id ?? $img->image_id,
+                                    'author_login' => $img->author_login ?? 'anonym',
+                                    'created_at' => $img->created_at->format('d.m.Y H:i'),
+                                    'description' => $img->description ?? '',
+                                    'likes_count' => (int) ($img->likes_count ?? 0),
+                                    'is_liked' => !empty($img->is_liked),
+                                    'images' => array_map(fn($i) => ['id' => $i['image_id'], 'url' => '/uploads/' . $i['file_path']], $img->images)
+                                ];
+                            }, $images ?? []), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+
     function getCardActiveSlide(container) {
         const slides = container.querySelectorAll('.carousel-slide');
         for (let i = 0; i < slides.length; i++) {
@@ -313,9 +317,9 @@
         slides[current].classList.add('hidden');
         slides[current].classList.remove('block');
         dots[current].className = 'carousel-dot h-1.5 rounded-full transition-all duration-150 bg-white/60 w-1.5';
-        
+
         current = (current - 1 + slides.length) % slides.length;
-        
+
         slides[current].classList.remove('hidden');
         slides[current].classList.add('block');
         dots[current].className = 'carousel-dot h-1.5 rounded-full transition-all duration-150 bg-white w-3';
@@ -329,9 +333,9 @@
         slides[current].classList.add('hidden');
         slides[current].classList.remove('block');
         dots[current].className = 'carousel-dot h-1.5 rounded-full transition-all duration-150 bg-white/60 w-1.5';
-        
+
         current = (current + 1) % slides.length;
-        
+
         slides[current].classList.remove('hidden');
         slides[current].classList.add('block');
         dots[current].className = 'carousel-dot h-1.5 rounded-full transition-all duration-150 bg-white w-3';
@@ -480,9 +484,9 @@
 
     async function toggleLike(postId, btnEl) {
         if (!postId) return;
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
-            || document.querySelector('input[name="csrf_token"]')?.value 
-            || '';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            document.querySelector('input[name="csrf_token"]')?.value ||
+            '';
 
         try {
             const formData = new FormData();
@@ -599,7 +603,13 @@
 
     function escapeHtml(str) {
         if (!str) return '';
-        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
         return String(str).replace(/[&<>"']/g, m => map[m]);
     }
 
@@ -613,11 +623,11 @@
         const countEl = document.getElementById('modalCommentsCount');
 
         const body = input.value.trim();
-        const postId = document.getElementById('modalCommentPostId')?.value 
-            || document.getElementById('modalCommentImageId')?.value;
-        const csrfToken = form.querySelector('input[name="csrf_token"]')?.value 
-            || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
-            || '';
+        const postId = document.getElementById('modalCommentPostId')?.value ||
+            document.getElementById('modalCommentImageId')?.value;
+        const csrfToken = form.querySelector('input[name="csrf_token"]')?.value ||
+            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            '';
 
         if (!body || !postId) return;
 

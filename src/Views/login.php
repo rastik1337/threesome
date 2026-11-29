@@ -1,6 +1,6 @@
 <?php
 /**
- * @@var array<string, string>|null $old Původní hodnoty
+ * @var array<string, string>|null $old Původní hodnoty
  * @var string[]|null $errors Chybová hlášení
  * @var string|null $csrf_field Skrytý input s CSRF tokenem
  */

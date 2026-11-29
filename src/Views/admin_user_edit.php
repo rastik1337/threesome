@@ -1,6 +1,6 @@
 <?php
 /**
- * @@var App\Models\User $targetUser Editovaný uživatel
+ * @var App\Models\User $targetUser Editovaný uživatel
  * @var bool $isSoleAdmin Příznak jediného administrátora v systému
  * @var array $old Původní hodnoty formuláře
  * @var string[] $errors Validační chyby

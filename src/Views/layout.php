@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @@var array{id: int, login: string, role: string}|null $user
+ * @var array{id: int, login: string, role: string}|null $user
  * @var string $content Vygenerovaný obsah vnořené šablony
  * @var string|null $title Titulek stránky
  * @var string|null $csrf_token Řetězec CSRF tokenu
@@ -27,9 +27,9 @@
 </head>
 
 <body class="min-h-full flex flex-col font-sans text-zinc-900 bg-zinc-50 antialiased">
-        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3 sm:gap-6">
+            <div class="flex items-center gap-3 sm:gap-6">
                 <a href="/" class="flex items-center gap-2 group shrink-0">
                     <span class="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-red-700 transition-colors">
                         P
@@ -62,7 +62,7 @@
                 </nav>
             </div>
 
-                        <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
                 <?php if (!empty($user)): ?>
                     <div class="hidden sm:flex items-center gap-2 pr-1">
                         <div class="w-6 h-6 rounded-full bg-zinc-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">
@@ -90,7 +90,7 @@
         </div>
     </header>
 
-        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
         <?php if (!empty($notifications['success'])): ?>
             <div class="border border-emerald-200 bg-emerald-50 text-emerald-800 p-3.5 rounded-xl text-sm font-medium flex items-center gap-2.5 shadow-sm">
                 <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,12 +110,12 @@
         <?php endif; ?>
     </div>
 
-        <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <?= $content ?? '' ?>
     </main>
 
     <?php if (!empty($user)): ?>
-                <div id="liveMessageToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-white rounded-2xl shadow-lg border border-zinc-200 p-4 transition-all duration-300">
+        <div id="liveMessageToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-white rounded-2xl shadow-lg border border-zinc-200 p-4 transition-all duration-300">
             <div class="flex items-start gap-3">
                 <div class="p-2 bg-red-50 text-red-600 rounded-full shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
